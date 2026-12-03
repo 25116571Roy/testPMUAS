@@ -1,17 +1,15 @@
-# pm_uas
+# Loop Dice Maze (`pm_uas - Copy`)
 
-A new Flutter project.
+A retro pixel-art two-run puzzle maze game built in pure Flutter (`CustomPainter` + `Ticker`, `provider`, `sensors_plus`, `shared_preferences`), structured using the modular Android/Flutter practices from `D:\Project\PMUTS\reference` (`MP-PM-02` – `MP-PM-06`).
 
-## Getting Started
+See [projectState.md](projectState.md) (Indonesian) for the complete module mapping and technical documentation.
 
-This project is a starting point for a Flutter application.
+## Commands
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```bash
+flutter pub get
+flutter analyze
+flutter test
+flutter run -d <device_id>
+flutter build apk --release --target-platform android-arm64
+```
