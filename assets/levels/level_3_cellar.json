@@ -1,0 +1,231 @@
+{
+  "id": "level_3_cellar",
+  "order": 3,
+  "name": "Chamber 03: The Cellar",
+  "subtitle": "Master Shrink, Glide, Sticky & Phase",
+  "grid": [
+    "############",
+    "#S........##",
+    "#.........##",
+    "####.####.##",
+    "#.......#.##",
+    "#.......#.##",
+    "#.......#.##",
+    "#.......#.##",
+    "#.......#.##",
+    "#.......#.##",
+    "#.......#.##",
+    "##.######.##",
+    "#.......#.##",
+    "#...#####.##",
+    "#.E........#",
+    "############"
+  ],
+  "sequence": {
+    "effects": ["shrink", "glide", "sticky", "phase"],
+    "loop": false,
+    "startWithFirst": false
+  },
+  "objects": [
+    {
+      "type": "plate",
+      "id": "P1",
+      "x": 1.6,
+      "y": 1.8,
+      "w": 1.1,
+      "h": 1.1,
+      "props": {
+        "minWeight": 1.0,
+        "requiredDwell": 2.5,
+        "label": "P1"
+      }
+    },
+    {
+      "type": "door",
+      "id": "D1",
+      "x": 4.0,
+      "y": 3.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": ["P1"],
+        "phase": false,
+        "openInRun1": false
+      }
+    },
+    {
+      "type": "door",
+      "id": "D_R1",
+      "x": 9.0,
+      "y": 8.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": [],
+        "phase": false,
+        "openInRun1": true
+      }
+    },
+    {
+      "type": "trigger",
+      "id": "T1_shrink",
+      "x": 4.0,
+      "y": 4.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "mode": "sequence",
+        "once": true
+      }
+    },
+    {
+      "type": "tripwire",
+      "id": "TW_low",
+      "x": 1.0,
+      "y": 5.4,
+      "w": 7.0,
+      "h": 0.25,
+      "props": {
+        "action": "reset",
+        "lowSensor": true
+      }
+    },
+    {
+      "type": "checkpoint",
+      "id": "CP1",
+      "x": 4.0,
+      "y": 6.0,
+      "w": 1.0,
+      "h": 1.0
+    },
+    {
+      "type": "trigger",
+      "id": "T2_glide",
+      "x": 4.0,
+      "y": 7.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "mode": "sequence",
+        "once": true
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "A1",
+      "x": 5.0,
+      "y": 7.0,
+      "w": 1.5,
+      "h": 1.0,
+      "props": {
+        "dir": "right",
+        "force": 32.0
+      }
+    },
+    {
+      "type": "mwall",
+      "id": "MW1",
+      "x": 6.5,
+      "y": 8.0,
+      "w": 1.5,
+      "h": 0.8,
+      "props": {
+        "toX": 3.0,
+        "toY": 8.0,
+        "speed": 2.2,
+        "pause": 0.5,
+        "phase": false,
+        "bouncy": true
+      }
+    },
+    {
+      "type": "trigger",
+      "id": "T3_sticky",
+      "x": 6.5,
+      "y": 9.5,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "mode": "sequence",
+        "once": true
+      }
+    },
+    {
+      "type": "pit",
+      "id": "pit_left",
+      "x": 1.0,
+      "y": 9.8,
+      "w": 1.2,
+      "h": 1.0,
+      "props": {
+        "crossSpeed": 0.0
+      }
+    },
+    {
+      "type": "pit",
+      "id": "pit_mid",
+      "x": 4.2,
+      "y": 9.8,
+      "w": 1.2,
+      "h": 1.0,
+      "props": {
+        "crossSpeed": 0.0
+      }
+    },
+    {
+      "type": "tripwire",
+      "id": "TW_door",
+      "x": 2.5,
+      "y": 10.0,
+      "w": 1.2,
+      "h": 0.25,
+      "props": {
+        "action": "door",
+        "target": "D2",
+        "duration": 8.0,
+        "lowSensor": false
+      }
+    },
+    {
+      "type": "door",
+      "id": "D2",
+      "x": 2.0,
+      "y": 11.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": [],
+        "phase": false,
+        "openInRun1": false
+      }
+    },
+    {
+      "type": "trigger",
+      "id": "T4_phase",
+      "x": 2.0,
+      "y": 12.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "mode": "sequence",
+        "once": true
+      }
+    },
+    {
+      "type": "barrier",
+      "id": "B_phase",
+      "x": 1.0,
+      "y": 13.0,
+      "w": 3.0,
+      "h": 1.0,
+      "props": {
+        "phase": true,
+        "bouncy": false
+      }
+    }
+  ],
+  "tutorialHints": [
+    "RUN 1: Charge Plate P1 for 2.5s, then take the right hallway down to EXIT.",
+    "RUN 2: Shrink under the dashed laser, reach CP1, ride Glide past the moving wall, use Sticky near pits, trip the cyan sensor for D2, and Phase through the purple barrier!"
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "id": "level_2_attic",
+  "order": 2,
+  "name": "Chamber 02: The Attic",
+  "subtitle": "Shrink through gaps & Bounce over the pit",
+  "grid": [
+    "############",
+    "#S.........#",
+    "#..........#",
+    "#..#####...#",
+    "#..........#",
+    "#####..##.##",
+    "#.......#..#",
+    "#.......#..#",
+    "#####.###.##",
+    "#.......#..#",
+    "#.......#..#",
+    "#.......#..#",
+    "#.......#..#",
+    "#....E.....#",
+    "############"
+  ],
+  "sequence": {
+    "effects": ["shrink", "bounce"],
+    "loop": false,
+    "startWithFirst": false
+  },
+  "objects": [
+    {
+      "type": "plate",
+      "id": "P1",
+      "x": 1.5,
+      "y": 2.0,
+      "w": 1.2,
+      "h": 1.2,
+      "props": {
+        "minWeight": 1.0,
+        "requiredDwell": 2.5,
+        "label": "P1"
+      }
+    },
+    {
+      "type": "wall",
+      "id": "narrow_divider",
+      "x": 5.4,
+      "y": 5.0,
+      "w": 1.6,
+      "h": 1.0,
+      "props": {
+        "phase": false,
+        "bouncy": true
+      }
+    },
+    {
+      "type": "door",
+      "id": "D1",
+      "x": 5.0,
+      "y": 8.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": ["P1"],
+        "phase": false,
+        "openInRun1": false
+      }
+    },
+    {
+      "type": "door",
+      "id": "D_R1",
+      "x": 9.0,
+      "y": 8.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": [],
+        "phase": false,
+        "openInRun1": true
+      }
+    },
+    {
+      "type": "pit",
+      "id": "pit_main",
+      "x": 1.0,
+      "y": 11.0,
+      "w": 7.0,
+      "h": 1.0,
+      "props": {
+        "crossSpeed": 7.2
+      }
+    },
+    {
+      "type": "trigger",
+      "id": "T_shrink",
+      "x": 3.0,
+      "y": 4.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "mode": "sequence",
+        "once": true
+      }
+    },
+    {
+      "type": "trigger",
+      "id": "T_bounce",
+      "x": 5.0,
+      "y": 9.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "mode": "sequence",
+        "once": true
+      }
+    }
+  ],
+  "tutorialHints": [
+    "RUN 1: Charge Plate P1 for 2.5s, then take the right-side hallway down to EXIT.",
+    "RUN 2: Grab the first Dice tile to SHRINK through the 0.4-cell gap. Ghost opens D1, then BOUNCE off the top wall to rocket over the pit!"
+  ]
+}
