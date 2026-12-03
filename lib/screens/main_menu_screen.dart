@@ -1,0 +1,202 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+
+import '../app/routes.dart';
+import '../app/theme.dart';
+import '../game/mechanics/dice_effect.dart';
+import '../providers/app_state_provider.dart';
+import '../widgets/pixel_dice_widget.dart';
+
+/// Main menu screen reading global subject info via [Provider] (MP-PM-02 & MP-PM-04).
+class MainMenuScreen extends StatelessWidget {
+  const MainMenuScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = context.watch<AppStateProvider>().settings;
+
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  PixelPanel(
+                    borderColor: AppTheme.cyanAccent,
+                    child: Column(
+                      children: [
+                        const Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            PixelDiceFace(effect: DiceEffect.shrink, size: 34),
+                            SizedBox(width: 10),
+                            PixelDiceFace(effect: DiceEffect.bounce, size: 42),
+                            SizedBox(width: 10),
+                            PixelDiceFace(effect: DiceEffect.phase, size: 34),
+                          ],
+                        ),
+                        const SizedBox(height: 18),
+                        const Text(
+                          'LOOP DICE MAZE',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontFamily: 'monospace',
+                            fontSize: 26,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 2.0,
+                            color: AppTheme.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'FORGOTTEN LAB • TWO-RUN PUZZLE',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontFamily: 'monospace',
+                            fontSize: 12,
+                            color: AppTheme.cyanAccent,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppTheme.bgDark,
+                            border: Border.all(color: AppTheme.amberAccent),
+                          ),
+                          child: Text(
+                            'SUBJECT: ${settings.subjectName} [${settings.subjectTag}]',
+                            style: const TextStyle(
+                              fontFamily: 'monospace',
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: AppTheme.amberAccent,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        const Text(
+                          'Record your Run 1 path. Cooperate with your Run 2 ghost while a mischievous sentient die alters your physics.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontFamily: 'monospace',
+                            fontSize: 12,
+                            height: 1.45,
+                            color: AppTheme.textMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+                  PixelButton(
+                    label: 'PLAY CHAMBERS',
+                    icon: Icons.play_arrow,
+                    accentColor: AppTheme.greenAccent,
+                    filled: true,
+                    onPressed: () {
+                      Navigator.of(context).pushNamed(AppRoutes.levelSelect);
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  PixelButton(
+                    label: 'LAB SUBJECT PROFILE',
+                    icon: Icons.science_outlined,
+                    accentColor: AppTheme.purpleAccent,
+                    onPressed: () {
+                      Navigator.of(context).pushNamed(AppRoutes.subjectProfile);
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  PixelButton(
+                    label: 'SETTINGS',
+                    icon: Icons.tune,
+                    accentColor: AppTheme.cyanAccent,
+                    onPressed: () {
+                      Navigator.of(context).pushNamed(AppRoutes.settings);
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  PixelButton(
+                    label: 'HOW TO PLAY',
+                    icon: Icons.help_outline,
+                    accentColor: AppTheme.amberAccent,
+                    onPressed: () => _showHowToPlay(context),
+                  ),
+                  if (!kIsWeb) ...[
+                    const SizedBox(height: 12),
+                    PixelButton(
+                      label: 'QUIT',
+                      icon: Icons.power_settings_new,
+                      accentColor: AppTheme.redAccent,
+                      onPressed: () => SystemNavigator.pop(),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showHowToPlay(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppTheme.panelDark,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(4),
+          side: const BorderSide(color: AppTheme.amberAccent, width: 2),
+        ),
+        title: const Text(
+          'HOW TO ESCAPE THE LAB',
+          style: TextStyle(
+            fontFamily: 'monospace',
+            fontWeight: FontWeight.bold,
+            fontSize: 16,
+            color: AppTheme.amberAccent,
+          ),
+        ),
+        content: const SingleChildScrollView(
+          child: Text(
+            '1. RUN 1 (RECORD): Navigate the chamber and hold pressure plates to charge them. Reach EXIT to save your timeline.\n\n'
+            '2. RUN 2 (GHOST + DICE): A cyan ghost replays your Run 1 route and holds plates to open doors for you!\n\n'
+            '3. SENTIENT DICE: In Run 2, dice tiles roll predetermined effects:\n'
+            '   • Sticky (1): High grip\n'
+            '   • Glide (2): Low friction slide\n'
+            '   • Shrink (3): Tiny & fits narrow gaps\n'
+            '   • Grow (4): Heavy & wide\n'
+            '   • Bounce (5): Wall rebound + speed boost\n'
+            '   • Phase (6): Pass through purple barriers\n\n'
+            '4. REWIND: Free in Run 1, +3s penalty in Run 2. Touching your Ghost adds +3s!',
+            style: TextStyle(
+              fontFamily: 'monospace',
+              fontSize: 12,
+              height: 1.45,
+              color: AppTheme.textPrimary,
+            ),
+          ),
+        ),
+        actions: [
+          PixelButton(
+            label: 'GOT IT',
+            compact: true,
+            onPressed: () => Navigator.of(ctx).pop(),
+          ),
+        ],
+      ),
+    );
+  }
+}
