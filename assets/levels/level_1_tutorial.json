@@ -1,0 +1,59 @@
+{
+  "id": "level_1_tutorial",
+  "order": 1,
+  "name": "Chamber 01: First Echo",
+  "subtitle": "Learn controls, recording, and ghost plates",
+  "grid": [
+    "###########",
+    "#S........#",
+    "#.........#",
+    "#..#####..#",
+    "#.........#",
+    "#.........#",
+    "#####.#####",
+    "#.........#",
+    "#...###...#",
+    "#.........#",
+    "#.........#",
+    "#........E#",
+    "#.........#",
+    "###########"
+  ],
+  "sequence": {
+    "effects": [],
+    "loop": false,
+    "startWithFirst": false
+  },
+  "objects": [
+    {
+      "type": "plate",
+      "id": "P1",
+      "x": 2.0,
+      "y": 2.0,
+      "w": 1.2,
+      "h": 1.2,
+      "props": {
+        "minWeight": 1.0,
+        "requiredDwell": 2.0,
+        "label": "P1"
+      }
+    },
+    {
+      "type": "door",
+      "id": "D1",
+      "x": 5.0,
+      "y": 6.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": ["P1"],
+        "phase": false,
+        "openInRun1": true
+      }
+    }
+  ],
+  "tutorialHints": [
+    "RUN 1: Roll onto amber Plate P1 and hold for 2.0s until its bar turns green, then head to EXIT.",
+    "RUN 2: Your Ghost replays Run 1 and holds P1 so Door D1 opens for you! Avoid touching your Ghost."
+  ]
+}
