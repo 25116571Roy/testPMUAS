@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
 import '../game/mechanics/dice_effect.dart';
+import '../game/sprite_atlas.dart';
 
 /// Retro pixel-art sentient six-sided die widget for the HUD and title screen.
+/// Renders the matching PNG sprite with [FilterQuality.none] and falls back
+/// to [_DicePipPainter] if the asset cannot be decoded.
 class PixelDiceFace extends StatelessWidget {
   const PixelDiceFace({
     super.key,
@@ -16,17 +19,28 @@ class PixelDiceFace extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final assetPath = SpriteAssetPaths.diceFacePath(effect);
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
         color: const Color(0xFF141923),
-        border: Border.all(color: effect.color, width: 2),
+        border: Border.all(color: effect.color, width: 1.5),
       ),
-      child: CustomPaint(
-        painter: _DicePipPainter(
-          pips: effect.pipCount,
-          color: effect.color,
+      child: Image.asset(
+        assetPath,
+        width: size,
+        height: size,
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.none,
+        semanticLabel: effect == DiceEffect.none
+            ? 'Dice asleep'
+            : '${effect.displayName} die',
+        errorBuilder: (_, _, _) => CustomPaint(
+          painter: _DicePipPainter(
+            pips: effect.pipCount,
+            color: effect.color,
+          ),
         ),
       ),
     );

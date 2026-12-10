@@ -29,7 +29,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('LOOP DICE MAZE'), findsOneWidget);
+    expect(find.bySemanticsLabel('LOOP DICE MAZE'), findsOneWidget);
     expect(find.text('SUBJECT: Subject-01 [LAB-A]'), findsOneWidget);
 
     // Navigate to Subject Profile Form (MP-PM-03) and test validation + save
