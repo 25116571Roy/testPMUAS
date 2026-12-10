@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../app/routes.dart';
 import '../app/theme.dart';
 import '../game/mechanics/dice_effect.dart';
+import '../game/sprite_atlas.dart';
 import '../providers/app_state_provider.dart';
 import '../widgets/pixel_dice_widget.dart';
 
@@ -18,42 +19,67 @@ class MainMenuScreen extends StatelessWidget {
     final settings = context.watch<AppStateProvider>().settings;
 
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  PixelPanel(
-                    borderColor: AppTheme.cyanAccent,
-                    child: Column(
-                      children: [
-                        const Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Positioned.fill(
+            child: Image.asset(
+              SpriteAssetPaths.uiMenuBg,
+              fit: BoxFit.cover,
+              filterQuality: FilterQuality.none,
+              errorBuilder: (_, _, _) => const ColoredBox(color: AppTheme.bgDark),
+            ),
+          ),
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: AppTheme.bgDark.withValues(alpha: 0.42),
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      PixelPanel(
+                        borderColor: AppTheme.cyanAccent,
+                        child: Column(
                           children: [
-                            PixelDiceFace(effect: DiceEffect.shrink, size: 34),
-                            SizedBox(width: 10),
-                            PixelDiceFace(effect: DiceEffect.bounce, size: 42),
-                            SizedBox(width: 10),
-                            PixelDiceFace(effect: DiceEffect.phase, size: 34),
-                          ],
-                        ),
-                        const SizedBox(height: 18),
-                        const Text(
-                          'LOOP DICE MAZE',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontFamily: 'monospace',
-                            fontSize: 26,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 2.0,
-                            color: AppTheme.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
+                            const Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                PixelDiceFace(effect: DiceEffect.shrink, size: 34),
+                                SizedBox(width: 10),
+                                PixelDiceFace(effect: DiceEffect.bounce, size: 42),
+                                SizedBox(width: 10),
+                                PixelDiceFace(effect: DiceEffect.phase, size: 34),
+                              ],
+                            ),
+                            const SizedBox(height: 16),
+                            Image.asset(
+                              SpriteAssetPaths.uiGameLogo,
+                              height: 64,
+                              fit: BoxFit.contain,
+                              filterQuality: FilterQuality.none,
+                              semanticLabel: 'LOOP DICE MAZE',
+                              errorBuilder: (_, _, _) => const Text(
+                                'LOOP DICE MAZE',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontFamily: 'monospace',
+                                  fontSize: 26,
+                                  fontWeight: FontWeight.bold,
+                                  letterSpacing: 2.0,
+                                  color: AppTheme.textPrimary,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
                         const Text(
                           'FORGOTTEN LAB • TWO-RUN PUZZLE',
                           textAlign: TextAlign.center,
@@ -147,6 +173,8 @@ class MainMenuScreen extends StatelessWidget {
             ),
           ),
         ),
+      ),
+        ],
       ),
     );
   }

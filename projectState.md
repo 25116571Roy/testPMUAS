@@ -28,7 +28,7 @@ Dokumen ini mendokumentasikan arsitektur, alur pembangunan, pemetaan modul prakt
    - Halaman dipisah ke `lib/screens/`.
    - Logika simulasi game terpisah total dari rendering (`GameController` vs `GameRenderer`).
 4. **Git Branch Workflow (Langkah 9 `MP-PM-02`):**
-   - Setiap kelompok fitur dikembangkan di branch terpisah (`chore/project-setup`, `feat/models-and-repositories`, `feat/provider-state-and-theme`, `feat/maze-physics-and-replay`, `feat/ui-screens-and-subject-form`, `test/unit-and-widget-tests`, `docs/project-state-and-readme`) lalu di-merge dengan `--no-ff` ke `main` dan branch fitur dihapus setelah merge.
+   - Setiap kelompok fitur dikembangkan di branch terpisah (`chore/project-setup`, `feat/models-and-repositories`, `feat/provider-state-and-theme`, `feat/maze-physics-and-replay`, `feat/ui-screens-and-subject-form`, `test/unit-and-widget-tests`, `docs/project-state-and-readme`, `feat/png-sprite-pipeline`) lalu di-merge dengan `--no-ff` ke `main` dan branch fitur dihapus setelah merge.
 
 ---
 
@@ -113,10 +113,14 @@ Bagian ini mencatat materi teknis penting pada proyek **Loop Dice Maze** yang **
 9. **Optimasi Build Android & Responsivitas Layar Ponsel:**
    - Penambahan `kotlin.incremental=false` dan `kotlin.compiler.execution.strategy=in-process` pada `android/gradle.properties` untuk mengatasi kegagalan penutupan cache incremental Kotlin (`.tab`) di Windows pada plugin `sensors_plus` & `shared_preferences_android`.
    - Penyesuaian layout `_buildTopHud` 2-baris pada `GameScreen` agar tidak terjadi overflow horizontal maupun pembungkusan teks timer vertikal pada layar ponsel sempit (`360px`).
+10. **Pipeline Sprite PNG (`assets/sprite/`), `SpriteAtlas` & Fallback Otomatis:**
+   - Seluruh aset visual menggunakan file `.png` terstruktur di bawah `assets/sprite/` dengan subfolder **`ui/`** (background menu `180×320`, logo `256×64`, wajah dadu `32×32`), **`actors/`** (bola per efek & ghost `16×16` s.d. `48×48`), dan **`tiles/`** (ubin lantai, dinding, barrier, pit, plate, pintu, moving wall `48×26`, arrow `32×32`, checkpoint, dice trigger, tripwire `32×8`). Setiap subfolder didaftarkan eksplisit di `pubspec.yaml` dan didokumentasikan di `sprite_list.md`.
+   - `SpriteAtlas` (`lib/game/sprite_atlas.dart`) melakukan *preload* `rootBundle` menjadi `ui.Image` secara asinkron saat `GameScreen._initLevel()` dan membersihkannya via `dispose()` (menerapkan manajemen resource `MP-PM-03`).
+   - `GameRenderer`, `PixelDiceFace`, dan `MainMenuScreen` merender PNG menggunakan **`FilterQuality.none`** (`isAntiAlias = false`) agar pixel art tetap tajam, serta memiliki **fallback otomatis ke gambar primitif `Canvas` / teks** apabila suatu aset PNG gagal dimuat atau belum tersedia.
 
 ---
 
 ## 4. Status Verifikasi Terakhir
 
 - `flutter analyze`: **No issues found**
-- `flutter test`: **26 / 26 tests passed** (`validators_test.dart`, `controls_and_persistence_test.dart`, `maze_and_levels_test.dart`, `physics_and_effects_test.dart`, `replay_ghost_plates_rewind_test.dart` termasuk simulasi Run 1 + Run 2 untuk ketiga level, serta `widget_test.dart`).
+- `flutter test`: **Seluruh unit & widget test lulus** (`validators_test.dart`, `controls_and_persistence_test.dart`, `maze_and_levels_test.dart`, `physics_and_effects_test.dart`, `replay_ghost_plates_rewind_test.dart`, `sprite_assets_test.dart`, serta `widget_test.dart`).

@@ -9,6 +9,7 @@ import '../game/game_controller.dart';
 import '../game/game_loop.dart';
 import '../game/game_renderer.dart';
 import '../game/game_state.dart';
+import '../game/sprite_atlas.dart';
 import '../game/input/input_controller.dart';
 import '../game/input/joystick_input.dart';
 import '../game/input/tilt_input.dart';
@@ -38,6 +39,7 @@ class _GameScreenState extends State<GameScreen>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   GameController? _controller;
   GameLoop? _loop;
+  SpriteAtlas? _spriteAtlas;
   late final TiltInput _tiltInput;
   late final JoystickInput _joystickInput;
   final FocusNode _keyboardFocus = FocusNode();
@@ -68,6 +70,19 @@ class _GameScreenState extends State<GameScreen>
     try {
       final level = await LevelCatalog.loadLevel(widget.launchArgs.entry);
       if (!mounted) return;
+
+      // Load PNG sprites asynchronously without delaying chamber startup.
+      SpriteAtlas.loadAll().then((atlas) {
+        if (!mounted) {
+          atlas.dispose();
+          return;
+        }
+        setState(() {
+          _spriteAtlas?.dispose();
+          _spriteAtlas = atlas;
+        });
+      });
+
       final settings = context.read<AppStateProvider>().settings;
       final InputController activeInput =
           settings.controlMode == ControlMode.tilt
@@ -236,6 +251,7 @@ class _GameScreenState extends State<GameScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _loop?.dispose();
+    _spriteAtlas?.dispose();
     _controller?.removeListener(_onControllerChanged);
     _controller?.dispose();
     _tiltInput.dispose();
@@ -317,7 +333,10 @@ class _GameScreenState extends State<GameScreen>
                               children: [
                                 Positioned.fill(
                                   child: CustomPaint(
-                                    painter: GameRenderer(controller: ctrl),
+                                    painter: GameRenderer(
+                                      controller: ctrl,
+                                      sprites: _spriteAtlas,
+                                    ),
                                   ),
                                 ),
                                 if (ctrl.statusBanner != null)
