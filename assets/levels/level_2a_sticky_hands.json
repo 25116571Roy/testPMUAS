@@ -1,0 +1,82 @@
+{
+  "id": "level_2a_sticky_hands",
+  "order": 3,
+  "name": "Chamber 2A: Sticky Hands",
+  "subtitle": "Sticky (#1) attaches to moving walls & ignores arrow winds",
+  "startingBallType": "none",
+  "dicePlacementPoolSize": 2,
+  "grid": [
+    "#############",
+    "#S..........#",
+    "#...........#",
+    "#.#########.#",
+    "#.........#.#",
+    "#.........#.#",
+    "#.........#.#",
+    "#########...#",
+    "#..........E#",
+    "#############"
+  ],
+  "objects": [
+    {
+      "type": "arrow",
+      "id": "A_WIND_1",
+      "x": 3.0,
+      "y": 4.0,
+      "w": 3.0,
+      "h": 3.0,
+      "props": {
+        "dir": "left",
+        "force": 38.0
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "A_WIND_2",
+      "x": 6.0,
+      "y": 4.0,
+      "w": 3.0,
+      "h": 3.0,
+      "props": {
+        "dir": "left",
+        "force": 38.0
+      }
+    },
+    {
+      "type": "mwall",
+      "id": "MW_FERRY",
+      "x": 2.0,
+      "y": 5.0,
+      "w": 1.3,
+      "h": 1.0,
+      "props": {
+        "toX": 8.3,
+        "toY": 5.0,
+        "speed": 2.4,
+        "pause": 0.5,
+        "strength": 1.5,
+        "attachable": true,
+        "phase": false,
+        "bouncy": false
+      }
+    },
+    {
+      "type": "door",
+      "id": "D_R1",
+      "x": 11.0,
+      "y": 3.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": [],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": true
+      }
+    }
+  ],
+  "tutorialHints": [
+    "RUN 1: Dip into the left pocket (1.5, 4.5) and place STICKY (#1) at (2, 4), then return up and take the right hallway (11, 3) to EXIT.",
+    "RUN 2: Grab Sticky! You ignore backward arrow winds completely and can stick onto MW_FERRY to ride effortlessly across."
+  ]
+}

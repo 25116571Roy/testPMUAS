@@ -1,0 +1,124 @@
+{
+  "id": "level_15_the_wrong_profile",
+  "order": 26,
+  "name": "Chamber 15: The Wrong Profile",
+  "subtitle": "Grow crosses the 5x1 pit, but only Shrink fits the 0.4 exit slit",
+  "startingBallType": "none",
+  "dicePlacementPoolSize": 2,
+  "grid": [
+    "#############",
+    "#S..........#",
+    "#...........#",
+    "#########...#",
+    "#...........#",
+    "#...........#",
+    "#...........#",
+    "#...........#",
+    "#####.####.##",
+    "#...........#",
+    "#..........E#",
+    "#############"
+  ],
+  "objects": [
+    {
+      "type": "door",
+      "id": "D_R1",
+      "x": 10.0,
+      "y": 3.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": [],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": true
+      }
+    },
+    {
+      "type": "wall",
+      "id": "bridge_top",
+      "x": 3.0,
+      "y": 4.0,
+      "w": 5.0,
+      "h": 1.0,
+      "props": {
+        "phase": false,
+        "bouncy": false
+      }
+    },
+    {
+      "type": "pit",
+      "id": "pit_bridge_5x1",
+      "x": 3.0,
+      "y": 5.0,
+      "w": 5.0,
+      "h": 1.0
+    },
+    {
+      "type": "wall",
+      "id": "bridge_bot",
+      "x": 3.0,
+      "y": 6.0,
+      "w": 5.0,
+      "h": 1.0,
+      "props": {
+        "phase": false,
+        "bouncy": false
+      }
+    },
+    {
+      "type": "wall",
+      "id": "slit_left",
+      "x": 5.0,
+      "y": 8.0,
+      "w": 0.3,
+      "h": 1.0,
+      "props": {
+        "phase": false,
+        "bouncy": false
+      }
+    },
+    {
+      "type": "wall",
+      "id": "slit_right",
+      "x": 5.7,
+      "y": 8.0,
+      "w": 0.3,
+      "h": 1.0,
+      "props": {
+        "phase": false,
+        "bouncy": false
+      }
+    },
+    {
+      "type": "tripwire",
+      "id": "TW_EXIT",
+      "x": 5.0,
+      "y": 9.2,
+      "w": 1.0,
+      "h": 0.25,
+      "props": {
+        "action": "reset",
+        "lowSensor": true
+      }
+    },
+    {
+      "type": "door",
+      "id": "D_R1_EXIT",
+      "x": 10.0,
+      "y": 8.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": [],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": true
+      }
+    }
+  ],
+  "tutorialHints": [
+    "RUN 1: Place GROW (#4) at (2.0, 5.5), go up & right through D_R1 (10, 3), place SHRINK (#2) at (9.5, 5.5), then pass D_R1_EXIT (10, 8) to EXIT.",
+    "RUN 2: Grow safely crosses pit_bridge_5x1, but you're too wide for the south exit slit! Shift to SHRINK (#2) after crossing."
+  ]
+}

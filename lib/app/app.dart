@@ -5,6 +5,7 @@ import '../data/level_catalog.dart';
 import '../models/run_result.dart';
 import '../screens/calibration_screen.dart';
 import '../screens/game_screen.dart';
+import '../screens/level_maker_screen.dart';
 import '../screens/level_select_screen.dart';
 import '../screens/main_menu_screen.dart';
 import '../screens/results_screen.dart';
@@ -56,6 +57,10 @@ class LoopDiceMazeApp extends StatelessWidget {
           case AppRoutes.settings:
             return MaterialPageRoute<void>(
               builder: (_) => const SettingsScreen(),
+            );
+          case AppRoutes.levelMaker:
+            return MaterialPageRoute<void>(
+              builder: (_) => const LevelMakerScreen(),
             );
           default:
             return MaterialPageRoute<void>(

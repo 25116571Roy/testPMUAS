@@ -1,0 +1,77 @@
+{
+  "id": "level_5a_mousehole_laser",
+  "order": 12,
+  "name": "Chamber 5A: Mousehole & Laser",
+  "subtitle": "Shrink (#2) squeezes 0.4-cell cracks & passes tripwires safely",
+  "startingBallType": "none",
+  "dicePlacementPoolSize": 2,
+  "grid": [
+    "############",
+    "#S.........#",
+    "#..........#",
+    "#.########.#",
+    "#....#...#.#",
+    "#........#.#",
+    "#....#...#.#",
+    "#....#...#.#",
+    "########.#.#",
+    "#.........E#",
+    "############"
+  ],
+  "objects": [
+    {
+      "type": "wall",
+      "id": "narrow_divider",
+      "x": 5.0,
+      "y": 5.4,
+      "w": 1.0,
+      "h": 0.6,
+      "props": {
+        "phase": false,
+        "bouncy": false
+      }
+    },
+    {
+      "type": "tripwire",
+      "id": "TW_1",
+      "x": 7.0,
+      "y": 4.0,
+      "w": 0.25,
+      "h": 4.0,
+      "props": {
+        "action": "reset",
+        "lowSensor": true
+      }
+    },
+    {
+      "type": "tripwire",
+      "id": "TW_2",
+      "x": 8.2,
+      "y": 4.0,
+      "w": 0.25,
+      "h": 4.0,
+      "props": {
+        "action": "reset",
+        "lowSensor": true
+      }
+    },
+    {
+      "type": "door",
+      "id": "D_R1",
+      "x": 10.0,
+      "y": 3.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": [],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": true
+      }
+    }
+  ],
+  "tutorialHints": [
+    "RUN 1: Dip via (1, 3) to place SHRINK (#2) at (2, 5), then go back up and exit down the right corridor D_R1 (10, 3).",
+    "RUN 2: Grab Shrink to slip through the 0.4-cell crack at (5, 5) and walk right past red laser sensors TW_1 & TW_2!"
+  ]
+}

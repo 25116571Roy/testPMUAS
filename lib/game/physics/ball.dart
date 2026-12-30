@@ -20,22 +20,46 @@ class Ball {
   double radius;
   double mass;
 
-  double boostTimer = 0.0;
-  double boostMult = 1.0;
+  /// Remaining simulation ticks for Bounce's 24-frame boosted state.
+  int bounceBoostTicks = 0;
+
+  /// Cooldown ticks after a bounce ends before another bounce can trigger.
+  int bounceCooldownTicks = 0;
+
+  /// ID of the moving wall Sticky is currently attached to, if any.
+  String? attachedWallId;
+
+  /// Cooldown ticks preventing immediate re-attach right after detaching.
+  int attachCooldownTicks = 0;
+
+  /// Cooldown ticks preventing multi-substep Glide wall-boost stacking.
+  int glideWallBoostCooldownTicks = 0;
+
+  /// Glide consecutive arrow-chain tracking.
+  String? lastArrowId;
+  int arrowChainCount = 0;
 
   /// Normalized facing direction for pixel-art eye rendering.
   double facingX = 0.0;
   double facingY = 1.0;
 
   double get speed => math.sqrt(vx * vx + vy * vy);
+  bool get isBounceBoosted => bounceBoostTicks > 0;
+  bool get isBounceReady => bounceBoostTicks == 0 && bounceCooldownTicks == 0;
+  bool get isAttached => attachedWallId != null;
 
   void reset(double nx, double ny, EffectiveBallParams params) {
     x = nx;
     y = ny;
     vx = 0.0;
     vy = 0.0;
-    boostTimer = 0.0;
-    boostMult = 1.0;
+    bounceBoostTicks = 0;
+    bounceCooldownTicks = 0;
+    attachedWallId = null;
+    attachCooldownTicks = 0;
+    glideWallBoostCooldownTicks = 0;
+    lastArrowId = null;
+    arrowChainCount = 0;
     facingX = 0.0;
     facingY = 1.0;
     applyParams(params);

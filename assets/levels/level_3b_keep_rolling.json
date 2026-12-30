@@ -1,0 +1,152 @@
+{
+  "id": "level_3b_keep_rolling",
+  "order": 7,
+  "name": "Chamber 3B: Beat the Laser",
+  "subtitle": "Glide (#3) arrow chaining + coasting through timed Door D1",
+  "startingBallType": "none",
+  "dicePlacementPoolSize": 2,
+  "grid": [
+    "###################",
+    "#S................#",
+    "###########.#######",
+    "#.................#",
+    "#.................#",
+    "#.#################",
+    "#.................#",
+    "#################.#",
+    "#.................#",
+    "#########.#########",
+    "#.................#",
+    "#................E#",
+    "###################"
+  ],
+  "objects": [
+    {
+      "type": "plate",
+      "id": "P1",
+      "x": 3.0,
+      "y": 1.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "minWeight": 1.0,
+        "requiredDwell": 1.5,
+        "activationDelay": 1.5,
+        "durationMode": "permanent",
+        "label": "P1"
+      }
+    },
+    {
+      "type": "mwall",
+      "id": "MW_BOOST",
+      "x": 5.0,
+      "y": 3.0,
+      "w": 1.2,
+      "h": 1.0,
+      "props": {
+        "toX": 9.0,
+        "toY": 3.0,
+        "speed": 3.2,
+        "pause": 0.3,
+        "strength": 1.5,
+        "attachable": true,
+        "phase": false,
+        "bouncy": false
+      }
+    },
+    {
+      "type": "tripwire",
+      "id": "TW_door",
+      "x": 3.5,
+      "y": 6.0,
+      "w": 0.25,
+      "h": 1.0,
+      "props": {
+        "action": "door",
+        "target": "D1",
+        "duration": 1.12,
+        "lowSensor": false
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "A1",
+      "x": 4.0,
+      "y": 6.0,
+      "w": 2.0,
+      "h": 1.0,
+      "props": {
+        "dir": "right",
+        "force": 34.0
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "A2",
+      "x": 6.0,
+      "y": 6.0,
+      "w": 2.0,
+      "h": 1.0,
+      "props": {
+        "dir": "right",
+        "force": 34.0
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "A3",
+      "x": 8.0,
+      "y": 6.0,
+      "w": 2.0,
+      "h": 1.0,
+      "props": {
+        "dir": "right",
+        "force": 34.0
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "A4",
+      "x": 10.0,
+      "y": 6.0,
+      "w": 2.0,
+      "h": 1.0,
+      "props": {
+        "dir": "right",
+        "force": 34.0
+      }
+    },
+    {
+      "type": "door",
+      "id": "D1",
+      "x": 16.0,
+      "y": 6.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": [],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": true
+      }
+    },
+    {
+      "type": "door",
+      "id": "D_GHOST",
+      "x": 9.0,
+      "y": 9.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": ["P1"],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": true
+      }
+    }
+  ],
+  "tutorialHints": [
+    "RUN 1: Charge P1 (3, 1) for 1.5s, drop at (11, 2) to place GLIDE (#3) at (11, 4), then follow the corridor to EXIT.",
+    "RUN 2: Grab Glide at (11, 4) and rocket down the 4 chained arrows through the 1.12s timed Door D1 before it shuts!"
+  ]
+}

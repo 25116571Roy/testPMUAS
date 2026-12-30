@@ -1,0 +1,163 @@
+{
+  "id": "level_13_very_narrow_escape",
+  "order": 24,
+  "name": "Chamber 13: A Very Narrow Escape",
+  "subtitle": "Shrink (#2) fits slit + laser, Grow (#4) presses heavy plate & 5x1 pit",
+  "startingBallType": "none",
+  "dicePlacementPoolSize": 2,
+  "grid": [
+    "#############",
+    "#S..........#",
+    "#...........#",
+    "#.####.######",
+    "#...........#",
+    "#...........#",
+    "##########.##",
+    "#...........#",
+    "#...........#",
+    "#..........E#",
+    "#############"
+  ],
+  "objects": [
+    {
+      "type": "wall",
+      "id": "slit_left",
+      "x": 1.0,
+      "y": 3.0,
+      "w": 0.3,
+      "h": 1.0,
+      "props": {
+        "phase": false,
+        "bouncy": false
+      }
+    },
+    {
+      "type": "wall",
+      "id": "slit_right",
+      "x": 1.7,
+      "y": 3.0,
+      "w": 0.3,
+      "h": 1.0,
+      "props": {
+        "phase": false,
+        "bouncy": false
+      }
+    },
+    {
+      "type": "tripwire",
+      "id": "TW_LASER",
+      "x": 1.0,
+      "y": 4.2,
+      "w": 1.0,
+      "h": 0.25,
+      "props": {
+        "action": "reset",
+        "lowSensor": true
+      }
+    },
+    {
+      "type": "door",
+      "id": "D_R1",
+      "x": 6.0,
+      "y": 3.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": [],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": true
+      }
+    },
+    {
+      "type": "plate",
+      "id": "P_HVY",
+      "x": 8.0,
+      "y": 4.3,
+      "w": 1.4,
+      "h": 1.4,
+      "props": {
+        "minWeight": 2.0,
+        "requiredDwell": 0.0,
+        "durationMode": "permanent",
+        "label": "HVY"
+      }
+    },
+    {
+      "type": "door",
+      "id": "D_EXIT",
+      "x": 10.0,
+      "y": 6.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": ["P_HVY"],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": true
+      }
+    },
+    {
+      "type": "wall",
+      "id": "pit_guard_left",
+      "x": 1.0,
+      "y": 8.0,
+      "w": 3.0,
+      "h": 1.0,
+      "props": {
+        "phase": false,
+        "bouncy": false
+      }
+    },
+    {
+      "type": "pit",
+      "id": "pit_grow_5x1",
+      "x": 4.0,
+      "y": 8.0,
+      "w": 5.0,
+      "h": 1.0
+    },
+    {
+      "type": "wall",
+      "id": "pit_guard_right",
+      "x": 9.0,
+      "y": 8.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "phase": false,
+        "bouncy": false
+      }
+    },
+    {
+      "type": "door",
+      "id": "D_R1_PIT",
+      "x": 10.0,
+      "y": 8.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": [],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": true
+      }
+    },
+    {
+      "type": "wall",
+      "id": "pit_guard_far",
+      "x": 11.0,
+      "y": 8.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "phase": false,
+        "bouncy": false
+      }
+    }
+  ],
+  "tutorialHints": [
+    "RUN 1: Place SHRINK (#2) at (1.5, 2.0), pass open D_R1 (6, 3), place GROW (#4) at (3.5, 5.0), then walk through D_EXIT (10, 6) & D_R1_PIT (10, 8) to EXIT.",
+    "RUN 2: Shrink passes the 0.4 slit & laser, but is too light for Plate HVY! Shift to GROW (#4), press HVY, and cross the 5x1 pit."
+  ]
+}

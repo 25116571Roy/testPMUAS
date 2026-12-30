@@ -1,0 +1,236 @@
+{
+  "id": "level_9_the_long_safe_way",
+  "order": 20,
+  "name": "Chamber 09: The Long Safe Way",
+  "subtitle": "Long Slingshot (2->3), Phase (6), & Grow (4) wings around Hub 2x2 pit",
+  "startingBallType": "none",
+  "dicePlacementPoolSize": 5,
+  "allowedDiceFaces": [2, 3, 4, 6],
+  "grid": [
+    "#################",
+    "##############..#",
+    "##############..#",
+    "#####...######..#",
+    "#####...........#",
+    "#######..########",
+    "#..#.#.....#....#",
+    "#...............#",
+    "#.......E.......#",
+    "#..#.#S....#....#",
+    "#..#.#.....#....#",
+    "#..###########..#",
+    "#..###########..#",
+    "#..#####........#",
+    "#......#........#",
+    "#......#........#",
+    "#################"
+  ],
+  "objects": [
+    {
+      "type": "door",
+      "id": "D_EXIT",
+      "x": 8.0,
+      "y": 8.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": ["L_NORTH", "L_WEST", "L_EAST"],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": true
+      }
+    },
+    {
+      "type": "pit",
+      "id": "pit_hub_2x2",
+      "x": 8.0,
+      "y": 6.0,
+      "w": 2.0,
+      "h": 2.0
+    },
+    {
+      "type": "arrow",
+      "id": "A_N1",
+      "x": 7.0,
+      "y": 4.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "dir": "right",
+        "force": 30.0
+      }
+    },
+    {
+      "type": "tripwire",
+      "id": "TW_N_DOOR",
+      "x": 9.6,
+      "y": 4.0,
+      "w": 0.14,
+      "h": 1.0,
+      "props": {
+        "action": "door",
+        "target": "D_NORTH",
+        "duration": 0.36,
+        "lowSensor": false
+      }
+    },
+    {
+      "type": "door",
+      "id": "D_NORTH",
+      "x": 13.8,
+      "y": 4.0,
+      "w": 0.2,
+      "h": 1.0,
+      "props": {
+        "plates": ["L_NORTH"],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": false
+      }
+    },
+    {
+      "type": "plate",
+      "id": "L_NORTH",
+      "x": 15.0,
+      "y": 1.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "minWeight": 0.8,
+        "requiredDwell": 0.0,
+        "durationMode": "permanent",
+        "label": "L-N"
+      }
+    },
+    {
+      "type": "barrier",
+      "id": "barrier_west_1",
+      "x": 3.0,
+      "y": 7.0,
+      "w": 1.0,
+      "h": 2.0,
+      "props": {
+        "phase": true
+      }
+    },
+    {
+      "type": "tripwire",
+      "id": "TW_WEST_TOP",
+      "x": 2.2,
+      "y": 6.0,
+      "w": 0.12,
+      "h": 3.0,
+      "props": {
+        "action": "reset",
+        "lowSensor": false
+      }
+    },
+    {
+      "type": "tripwire",
+      "id": "TW_WEST_BOT",
+      "x": 2.8,
+      "y": 14.0,
+      "w": 0.12,
+      "h": 0.75,
+      "props": {
+        "action": "reset",
+        "lowSensor": false
+      }
+    },
+    {
+      "type": "barrier",
+      "id": "barrier_west_2",
+      "x": 4.0,
+      "y": 14.0,
+      "w": 1.0,
+      "h": 2.0,
+      "props": {
+        "phase": true
+      }
+    },
+    {
+      "type": "plate",
+      "id": "L_WEST",
+      "x": 6.0,
+      "y": 14.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "minWeight": 1.0,
+        "requiredDwell": 0.0,
+        "durationMode": "permanent",
+        "label": "L-W"
+      }
+    },
+    {
+      "type": "pit",
+      "id": "pit_east_1x5",
+      "x": 13.0,
+      "y": 6.0,
+      "w": 1.0,
+      "h": 5.0
+    },
+    {
+      "type": "mwall",
+      "id": "MW_EAST",
+      "x": 14.0,
+      "y": 6.0,
+      "w": 1.0,
+      "h": 1.6,
+      "props": {
+        "toX": 14.0,
+        "toY": 9.4,
+        "speed": 2.2,
+        "pause": 0.3,
+        "strength": 1.4,
+        "attachable": true,
+        "phase": false,
+        "bouncy": false
+      }
+    },
+    {
+      "type": "pit",
+      "id": "pit_south_1x3",
+      "x": 12.0,
+      "y": 13.0,
+      "w": 1.0,
+      "h": 3.0
+    },
+    {
+      "type": "mwall",
+      "id": "MW_SOUTH",
+      "x": 10.0,
+      "y": 13.0,
+      "w": 1.0,
+      "h": 1.2,
+      "props": {
+        "toX": 10.0,
+        "toY": 14.8,
+        "speed": 2.0,
+        "pause": 0.25,
+        "strength": 1.4,
+        "attachable": true,
+        "phase": false,
+        "bouncy": false
+      }
+    },
+    {
+      "type": "plate",
+      "id": "L_EAST",
+      "x": 8.0,
+      "y": 14.5,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "minWeight": 2.0,
+        "requiredDwell": 0.0,
+        "durationMode": "permanent",
+        "label": "L-E"
+      }
+    }
+  ],
+  "tutorialHints": [
+    "RUN 1 (Pool 5): Place #2 Shrink at (7, 6), loop via (5, 3) to place #3 Glide at (8, 4), place #6 Phase at (6, 7), #4 Grow at (10, 7), then avoid the 2x2 hub pit and finish on EXIT (8, 8).",
+    "RUN 2: North Slingshot blasts #2 Shrink across A_N1 -> #3 Glide down the 11-tile runway to beat timed D_NORTH & brake into L-N; West Phase walks the long SW corridor dodging lasers; East Grow marches south-west across 1xN pits & weak walls to heavy L-E."
+  ]
+}

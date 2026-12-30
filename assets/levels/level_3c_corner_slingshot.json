@@ -1,0 +1,142 @@
+{
+  "id": "level_3c_corner_slingshot",
+  "order": 8,
+  "name": "Chamber 3C: Corner Slingshot",
+  "subtitle": "Glide arrow chain + Ghost rotating a corner arrow into the exit",
+  "startingBallType": "none",
+  "dicePlacementPoolSize": 2,
+  "grid": [
+    "##################",
+    "#S...............#",
+    "#................#",
+    "#.##############.#",
+    "#..............#.#",
+    "#..............#.#",
+    "#..............#.#",
+    "#........#..####.#",
+    "#........#..####.#",
+    "#...............E#",
+    "##################"
+  ],
+  "objects": [
+    {
+      "type": "plate",
+      "id": "P_ROT",
+      "x": 4.0,
+      "y": 1.0,
+      "w": 1.2,
+      "h": 1.2,
+      "props": {
+        "minWeight": 1.0,
+        "requiredDwell": 0.5,
+        "durationMode": "semiPermanent",
+        "targetAction": "rotateArrow",
+        "arrowRotationDelta": 90.0,
+        "targets": ["A_TURN"],
+        "label": "ROT"
+      }
+    },
+    {
+      "type": "door",
+      "id": "D_R1",
+      "x": 16.0,
+      "y": 3.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": [],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": true
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "A1",
+      "x": 3.0,
+      "y": 5.0,
+      "w": 2.0,
+      "h": 1.0,
+      "props": {
+        "dir": "right",
+        "force": 24.0
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "A2",
+      "x": 5.0,
+      "y": 5.0,
+      "w": 2.0,
+      "h": 1.0,
+      "props": {
+        "dir": "right",
+        "force": 24.0
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "A3",
+      "x": 7.0,
+      "y": 5.0,
+      "w": 2.0,
+      "h": 1.0,
+      "props": {
+        "dir": "right",
+        "force": 24.0
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "A_TURN",
+      "x": 9.0,
+      "y": 5.0,
+      "w": 3.0,
+      "h": 1.5,
+      "props": {
+        "dir": "right",
+        "force": 55.0
+      }
+    },
+    {
+      "type": "pit",
+      "id": "pit_dead_end",
+      "x": 12.5,
+      "y": 4.0,
+      "w": 2.0,
+      "h": 2.5
+    },
+    {
+      "type": "tripwire",
+      "id": "TW_exit",
+      "x": 10.0,
+      "y": 6.7,
+      "w": 2.0,
+      "h": 0.25,
+      "props": {
+        "action": "door",
+        "target": "D_EXIT",
+        "duration": 1.5,
+        "lowSensor": false
+      }
+    },
+    {
+      "type": "door",
+      "id": "D_EXIT",
+      "x": 10.0,
+      "y": 8.0,
+      "w": 2.0,
+      "h": 1.0,
+      "props": {
+        "plates": [],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": true
+      }
+    }
+  ],
+  "tutorialHints": [
+    "RUN 1: Step on ROT plate (4, 1) so the Ghost turns corner arrow A_TURN later! Dip via (1, 3) to place GLIDE (#3) at (2, 5), then return up and exit right through D_R1 (16, 3).",
+    "RUN 2: Ghost triggers ROT (turning A_TURN south) — grab Glide at (2, 5), ride A1..A3, and slingshot south off A_TURN through Door D_EXIT!"
+  ]
+}

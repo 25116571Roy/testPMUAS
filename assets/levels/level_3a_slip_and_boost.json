@@ -1,0 +1,109 @@
+{
+  "id": "level_3a_slip_and_boost",
+  "order": 6,
+  "name": "Chamber 3A: Slip & Boost",
+  "subtitle": "Glide (#3) gets boosted by moving walls & chains arrows (never sticks)",
+  "startingBallType": "none",
+  "dicePlacementPoolSize": 2,
+  "grid": [
+    "#############",
+    "#S..........#",
+    "#...........#",
+    "###########.#",
+    "#...........#",
+    "#...........#",
+    "#########.###",
+    "#...........#",
+    "#..........E#",
+    "#############"
+  ],
+  "objects": [
+    {
+      "type": "plate",
+      "id": "P1",
+      "x": 3.0,
+      "y": 1.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "minWeight": 1.0,
+        "requiredDwell": 1.5,
+        "activationDelay": 1.0,
+        "durationMode": "permanent",
+        "label": "P1"
+      }
+    },
+    {
+      "type": "mwall",
+      "id": "MW_BOOST",
+      "x": 4.0,
+      "y": 1.0,
+      "w": 1.2,
+      "h": 1.0,
+      "props": {
+        "toX": 8.5,
+        "toY": 1.0,
+        "speed": 3.0,
+        "pause": 0.4,
+        "strength": 1.5,
+        "attachable": true,
+        "phase": false,
+        "bouncy": false
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "A1",
+      "x": 9.0,
+      "y": 4.0,
+      "w": 2.0,
+      "h": 1.0,
+      "props": {
+        "dir": "left",
+        "force": 28.0
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "A2",
+      "x": 7.0,
+      "y": 4.0,
+      "w": 2.0,
+      "h": 1.0,
+      "props": {
+        "dir": "left",
+        "force": 28.0
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "A3",
+      "x": 5.0,
+      "y": 4.0,
+      "w": 2.0,
+      "h": 1.0,
+      "props": {
+        "dir": "left",
+        "force": 28.0
+      }
+    },
+    {
+      "type": "door",
+      "id": "D_GHOST",
+      "x": 9.0,
+      "y": 6.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": ["P1"],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": true
+      }
+    }
+  ],
+  "tutorialHints": [
+    "RUN 1: Charge P1 (3, 1) for 1.5s, place GLIDE (#3) at (2, 2) or (11, 2), then skate down to EXIT.",
+    "RUN 2: Unlike Sticky, Glide gets a moving-wall push instead of sticking, chains arrow speed, and coasts freely with low friction!"
+  ]
+}

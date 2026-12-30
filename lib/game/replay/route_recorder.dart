@@ -1,3 +1,4 @@
+import '../mechanics/dice_effect.dart';
 import '../physics/ball.dart';
 import 'replay_sample.dart';
 
@@ -88,12 +89,15 @@ class RouteRecorder {
     }
   }
 
-  RecordedTimeline buildTimeline() {
+  RecordedTimeline buildTimeline({
+    List<PlacedDiceTile> placedDiceTiles = const [],
+  }) {
     return RecordedTimeline(
       fixedDt: fixedDt,
       samples: List.unmodifiable(_samples),
       plateEvents: List.unmodifiable(_events),
       plateMaxDwellSeconds: Map.unmodifiable(_maxDwell),
+      placedDiceTiles: List.unmodifiable(placedDiceTiles),
     );
   }
 }

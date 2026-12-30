@@ -1,0 +1,97 @@
+{
+  "id": "level_6c_velocity_slingshot",
+  "order": 17,
+  "name": "Chamber 6C: Velocity Slingshot",
+  "subtitle": "2-Dice Combo: Glide (#3) arrow speed -> Bounce (#5) super-launch!",
+  "startingBallType": "none",
+  "dicePlacementPoolSize": 2,
+  "grid": [
+    "####################",
+    "#S.................#",
+    "#..................#",
+    "#.################.#",
+    "#..................#",
+    "#..................#",
+    "#..................#",
+    "#..................#",
+    "#..................#",
+    "#.................E#",
+    "####################"
+  ],
+  "objects": [
+    {
+      "type": "arrow",
+      "id": "A1",
+      "x": 3.0,
+      "y": 6.0,
+      "w": 2.0,
+      "h": 2.5,
+      "props": {
+        "dir": "right",
+        "force": 40.0
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "A2",
+      "x": 5.0,
+      "y": 6.0,
+      "w": 2.0,
+      "h": 2.5,
+      "props": {
+        "dir": "right",
+        "force": 40.0
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "A3",
+      "x": 7.0,
+      "y": 6.0,
+      "w": 2.5,
+      "h": 3.0,
+      "props": {
+        "dir": "downright",
+        "force": 46.0
+      }
+    },
+    {
+      "type": "wall",
+      "id": "bumper_super",
+      "x": 10.5,
+      "y": 8.9,
+      "w": 2.5,
+      "h": 0.5,
+      "props": {
+        "phase": false,
+        "bouncy": true
+      }
+    },
+    {
+      "type": "pit",
+      "id": "pit_abyss",
+      "x": 13.0,
+      "y": 4.0,
+      "w": 3.0,
+      "h": 6.0
+    },
+    {
+      "type": "door",
+      "id": "D_R1",
+      "x": 18.0,
+      "y": 3.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": [],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": true
+      }
+    }
+  ],
+  "tutorialHints": [
+    "RUN 1: Dip via (1, 3) to place GLIDE (#3) at (2, 7) and BOUNCE (#5) at (10, 8), then return up and exit via D_R1 (18, 3).",
+    "RUN 2: Rocket through A1..A3 with Glide, hit Bounce at (10, 8) right before bumper_super, and slingshot all the way across pit_abyss!"
+  ]
+}

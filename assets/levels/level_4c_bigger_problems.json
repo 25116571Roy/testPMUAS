@@ -1,0 +1,124 @@
+{
+  "id": "level_4c_bigger_problems",
+  "order": 11,
+  "name": "Chamber 4C: Bigger Problems",
+  "subtitle": "Combine Grow (#4) wall strength, heavy plate & 5x1 pit bridge",
+  "startingBallType": "none",
+  "dicePlacementPoolSize": 2,
+  "grid": [
+    "#############",
+    "#S..........#",
+    "#...........#",
+    "#...........#",
+    "#...........#",
+    "#########.###",
+    "#...........#",
+    "###.....###.#",
+    "###.....###.#",
+    "###.....###.#",
+    "#...........#",
+    "#...........#",
+    "#..........E#",
+    "#############"
+  ],
+  "objects": [
+    {
+      "type": "mwall",
+      "id": "MW_WEAK",
+      "x": 4.0,
+      "y": 2.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "toX": 4.0,
+        "toY": 4.0,
+        "speed": 2.0,
+        "pause": 0.4,
+        "strength": 1.0,
+        "attachable": true,
+        "phase": false,
+        "bouncy": false
+      }
+    },
+    {
+      "type": "mwall",
+      "id": "MW_STRONG",
+      "x": 7.0,
+      "y": 1.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "toX": 7.0,
+        "toY": 4.0,
+        "speed": 2.0,
+        "pause": 0.4,
+        "strength": 3.5,
+        "attachable": true,
+        "phase": false,
+        "bouncy": false
+      }
+    },
+    {
+      "type": "plate",
+      "id": "P_HVY",
+      "x": 9.0,
+      "y": 2.0,
+      "w": 1.2,
+      "h": 1.2,
+      "props": {
+        "minWeight": 2.0,
+        "requiredDwell": 0.0,
+        "durationMode": "permanent",
+        "label": "HVY"
+      }
+    },
+    {
+      "type": "door",
+      "id": "D1",
+      "x": 9.0,
+      "y": 5.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": ["P_HVY"],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": true
+      }
+    },
+    {
+      "type": "door",
+      "id": "D_R1",
+      "x": 11.0,
+      "y": 8.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": [],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": true
+      }
+    },
+    {
+      "type": "pit",
+      "id": "pit_safe_5x1",
+      "x": 3.0,
+      "y": 8.0,
+      "w": 5.0,
+      "h": 1.0
+    },
+    {
+      "type": "pit",
+      "id": "pit_fatal_2x2",
+      "x": 2.0,
+      "y": 10.0,
+      "w": 2.0,
+      "h": 2.0
+    }
+  ],
+  "tutorialHints": [
+    "RUN 1: Place GROW (#4) at (2, 2), pass D1 (9, 5), then take the right hallway (11, 8) to EXIT.",
+    "RUN 2: Grow stops MW_WEAK (str 1.0), respects MW_STRONG (str 3.5), presses heavy P_HVY, and walks across the 5x1 pit safely!"
+  ]
+}

@@ -17,7 +17,7 @@ class TiltInput extends ChangeNotifier implements InputController {
 
   final Stream<AccelerometerEvent>? _customStream;
   double sensitivity;
-  final double deadZone;
+  double deadZone;
   final double maxTiltRange;
 
   StreamSubscription<AccelerometerEvent>? _sub;

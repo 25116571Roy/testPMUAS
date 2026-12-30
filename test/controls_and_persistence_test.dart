@@ -80,6 +80,7 @@ void main() {
         subjectTag: 'CELLAR-B',
         controlMode: ControlMode.joystick,
         tiltSensitivity: 1.8,
+        tiltDeadZone: 0.14,
         soundEnabled: false,
         vibrationEnabled: true,
       );

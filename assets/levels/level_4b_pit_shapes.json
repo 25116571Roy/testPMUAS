@@ -1,0 +1,79 @@
+{
+  "id": "level_4b_pit_shapes",
+  "order": 10,
+  "name": "Chamber 4B: Pit Geometry",
+  "subtitle": "Grow (#4) rule: width=1 OR height=1 is safe; 2x2 is fatal",
+  "startingBallType": "none",
+  "dicePlacementPoolSize": 2,
+  "grid": [
+    "#############",
+    "#S..........#",
+    "#...........#",
+    "#...........#",
+    "#...........#",
+    "#########.#.#",
+    "#.........#.#",
+    "####......#.#",
+    "#.........#.#",
+    "#..........E#",
+    "#############"
+  ],
+  "objects": [
+    {
+      "type": "door",
+      "id": "D_R1",
+      "x": 5.0,
+      "y": 1.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": [],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": true
+      }
+    },
+    {
+      "type": "pit",
+      "id": "pit_vert_1x3",
+      "x": 5.0,
+      "y": 2.0,
+      "w": 1.0,
+      "h": 3.0
+    },
+    {
+      "type": "pit",
+      "id": "pit_trap_2x2",
+      "x": 1.0,
+      "y": 8.0,
+      "w": 2.0,
+      "h": 2.0
+    },
+    {
+      "type": "pit",
+      "id": "pit_horiz_6x1",
+      "x": 4.0,
+      "y": 7.0,
+      "w": 6.0,
+      "h": 1.0
+    },
+    {
+      "type": "door",
+      "id": "D_R2",
+      "x": 11.0,
+      "y": 7.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": [],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": true
+      }
+    }
+  ],
+  "tutorialHints": [
+    "RUN 1: Place GROW (#4) at (3, 2) before the vertical pit, pass D_R1 (5, 1) -> right corridor -> D_R2 (11, 7) to EXIT.",
+    "RUN 2: Grow crosses any 1-cell-thin pit (1x3 vertical AND 6x1 horizontal)! Stay clear of the 2x2 pit on the bottom-left."
+  ]
+}

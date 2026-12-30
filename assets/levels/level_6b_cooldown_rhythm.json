@@ -1,0 +1,80 @@
+{
+  "id": "level_6b_cooldown_rhythm",
+  "order": 16,
+  "name": "Chamber 6B: Ping, Wait, Pong",
+  "subtitle": "Time two Bounce (#5) wall hops across separated pits (respect cooldown)",
+  "startingBallType": "none",
+  "dicePlacementPoolSize": 2,
+  "grid": [
+    "################",
+    "#S.............#",
+    "#..............#",
+    "#.############.#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#.............E#",
+    "################"
+  ],
+  "objects": [
+    {
+      "type": "wall",
+      "id": "bumper_hop1",
+      "x": 1.0,
+      "y": 5.0,
+      "w": 0.4,
+      "h": 2.5,
+      "props": {
+        "phase": false,
+        "bouncy": true
+      }
+    },
+    {
+      "type": "pit",
+      "id": "pit_1",
+      "x": 2.5,
+      "y": 4.0,
+      "w": 2.0,
+      "h": 5.0
+    },
+    {
+      "type": "wall",
+      "id": "bumper_mid",
+      "x": 6.0,
+      "y": 5.0,
+      "w": 0.4,
+      "h": 2.5,
+      "props": {
+        "phase": false,
+        "bouncy": true
+      }
+    },
+    {
+      "type": "pit",
+      "id": "pit_2",
+      "x": 8.0,
+      "y": 4.0,
+      "w": 2.0,
+      "h": 5.0
+    },
+    {
+      "type": "door",
+      "id": "D_R1",
+      "x": 14.0,
+      "y": 3.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": [],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": true
+      }
+    }
+  ],
+  "tutorialHints": [
+    "RUN 1: Dip via (1, 3) to place BOUNCE (#5) at (1.5, 4.5), then return up and exit down the right shaft D_R1 (14, 3).",
+    "RUN 2: Bump west into bumper_hop1 to launch east over pit_1 onto the island (x=4.5..7.5). Let cooldown finish, then bump west into bumper_mid to hop pit_2!"
+  ]
+}

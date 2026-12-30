@@ -1,126 +1,255 @@
-# Project State — Loop Dice Maze (`pm_uas - Copy`)
+# Project State & Blueprint — Loop Dice Maze (`pm_uas - Copy`)
 
-Dokumen ini mendokumentasikan arsitektur, alur pembangunan, pemetaan modul praktikum (`MP-PM-02` s.d. `MP-PM-06`), serta bagian khusus untuk pengetahuan/teknik pengembangan game yang berada di luar modul praktikum.
-
----
-
-## 1. Ringkasan Proyek
-
-**Loop Dice Maze** adalah game puzzle labirin 2D bergaya retro pixel-art yang dibangun dengan **pure Flutter** (tanpa Flame dan tanpa physics engine eksternal). Setiap level dimainkan dalam dua fase:
-1. **Run 1 (Recording):** Pemain mengarahkan bola-makhluk lab menuju `EXIT` sambil mengisi *pressure plate*. Posisi dan durasi injakan plate direkam secara deterministik.
-2. **Run 2 (Ghost + Sentient Dice):** *Ghost* transparan memutar ulang rute Run 1 untuk membantu membuka pintu, sementara dadu sentien mengaktifkan urutan efek fisika deterministik (`Sticky`, `Glide`, `Shrink`, `Grow`, `Bounce`, `Phase`).
+Dokumen ini berfungsi sebagai **dokumentasi arsitektur lengkap sekaligus blueprint pemulihan (*rebuild specification*) dari nol** apabila proyek mengalami *over-engineering* atau *deadlock*. Seluruh skema data, konstanta fisika, alur fase Run 1/Run 2, struktur berkas, kontrak *Level Maker*, dan pemetaan modul praktikum (`MP-PM-02` s.d. `MP-PM-06`) tercantum secara eksak di bawah ini.
 
 ---
 
-## 2. Pemetaan Modul Praktikum (`D:\Project\PMUTS\reference`)
+## 1. Ringkasan Proyek & Stack Teknis
 
-### A. Pertemuan 2 (`MP-PM-02.md`) — Widget Dasar, Layout, Separation of Concerns & Git Branch
-1. **StatelessWidget vs StatefulWidget:**
-   - `StatelessWidget` digunakan untuk komponen statis atau yang hanya bergantung pada data dari parent/Provider: `MainMenuScreen`, `LevelSelectScreen`, `ResultsScreen`, `SettingsScreen`, `PixelPanel`, `PixelButton`, `PixelDiceFace`, `DiceHudWidget`, `StatRow`, `CustomTextField`.
-   - `StatefulWidget` digunakan untuk UI dengan state lokal atau lifecycle aktif: `SubjectProfileScreen`, `CalibrationScreen`, `GameScreen`, `VirtualJoystickWidget`.
-2. **Widget Layout Dasar:**
-   - `Column` & `Row` untuk penyusunan HUD 2-baris di `GameScreen`, kartu level di `LevelSelectScreen`, dan tombol aksi di seluruh layar.
-   - `Stack` & `Positioned` pada `GameScreen` (menumpuk kanvas labirin, banner status toast, overlay Pause, dan overlay Run 1 Complete) serta pada reticle kalibrasi di `CalibrationScreen`.
-   - `Expanded` & `Flexible` digunakan agar area kanvas `CustomPaint` mengisi ruang vertikal yang tersedia tanpa overflow dan teks timer/tombol tidak terpotong di layar sempit (`360x740`).
-   - `Container`, `BoxDecoration`, dan `EdgeInsets` dibungkus menjadi komponen reusable `PixelPanel` dan `PixelButton` di `lib/app/theme.dart`.
-3. **Separation of Concerns (SoC):**
-   - Widget reusable dipisah ke `lib/widgets/` (`custom_text_field.dart`, `pixel_dice_widget.dart`, `stat_row.dart`, `virtual_joystick.dart`).
-   - Halaman dipisah ke `lib/screens/`.
-   - Logika simulasi game terpisah total dari rendering (`GameController` vs `GameRenderer`).
-4. **Git Branch Workflow (Langkah 9 `MP-PM-02`):**
-   - Setiap kelompok fitur dikembangkan di branch terpisah (`chore/project-setup`, `feat/models-and-repositories`, `feat/provider-state-and-theme`, `feat/maze-physics-and-replay`, `feat/ui-screens-and-subject-form`, `test/unit-and-widget-tests`, `docs/project-state-and-readme`, `feat/png-sprite-pipeline`) lalu di-merge dengan `--no-ff` ke `main` dan branch fitur dihapus setelah merge.
+**Loop Dice Maze** adalah game puzzle labirin 2D bergaya retro pixel-art yang dibangun dengan **pure Flutter** (tanpa Flame dan tanpa physics engine eksternal), berjalan **100% offline**.
 
----
+- **Dart SDK:** `^3.13.7` (`pubspec.yaml`)
+- **Dependencies:**
+  - `flutter` (SDK)
+  - `provider: ^6.1.5+1`
+  - `sensors_plus: ^7.1.1`
+  - `shared_preferences: ^2.5.6`
+  - `cupertino_icons: ^1.0.8`
+- **Dev Dependencies:** `flutter_test` (SDK), `flutter_lints: ^6.0.0`
+- **Assets (`pubspec.yaml`):**
+  - `assets/levels/`
+  - `assets/sprite/`
+  - `assets/sprite/ui/`
+  - `assets/sprite/actors/`
+  - `assets/sprite/tiles/`
+- **Konfigurasi Build Android (`android/gradle.properties`):**
+  - `kotlin.incremental=false` dan `kotlin.compiler.execution.strategy=in-process` (mengatasi kegagalan lock file `.tab` Windows pada plugin `sensors_plus` dan `shared_preferences_android`).
+  - `android.useAndroidX=true`, `android.newDsl=false`, `android.builtInKotlin=false`.
 
-### B. Pertemuan 3 (`MP-PM-03.md`) — StatefulWidget Lifecycle, Form Handling & Prinsip Least Privilege
-1. **Siklus Hidup `StatefulWidget`:**
-   - `initState()` digunakan di `SubjectProfileScreen` (mengisi nilai awal `TextEditingController`), `CalibrationScreen` (inisialisasi `TiltInput`), dan `GameScreen` (mendaftarkan `WidgetsBindingObserver`, inisialisasi kontrol & memuat level JSON).
-   - `dispose()` selalu dipanggil untuk membersihkan resource (`_nameController.dispose()`, `_tagController.dispose()`, `_tiltInput.dispose()`, `_joystickInput.dispose()`, `_loop?.dispose()`, `_keyboardFocus.dispose()`, `WidgetsBinding.instance.removeObserver(this)`) agar tidak terjadi *memory leak*.
-2. **Form & Validasi Input (`Form`, `GlobalKey<FormState>`, `TextFormField`):**
-   - Diimplementasikan pada `SubjectProfileScreen` (`lib/screens/subject_profile_screen.dart`) dan widget reusable `CustomTextField` (`lib/widgets/custom_text_field.dart`).
-   - Menggunakan `_formKey = GlobalKey<FormState>()` untuk memicu `validate()`, menampilkan pesan error secara langsung di bawah field, dan dialog konfirmasi saat penyimpanan berhasil.
-3. **Prinsip *Least Privilege* pada `setState`:**
-   - `setState()` hanya dipanggil untuk state lokal UI minimal (seperti `_isSaving`, `_calibrated`, `_hintDismissed`, `_loadError`), bukan untuk membungkus seluruh state global aplikasi.
+### Alur Gameplay Inti (Two-Run Deterministic Loop)
+1. **Run 1 (Recording + Dice Placement):** Pemain mengendalikan bola **Normal** (`DiceEffect.none`) menuju `EXIT`. Jika level menyediakan *dice placement pool* (`dicePlacementPoolSize > 0`), pemain dapat menjatuhkan ubin dadu efek (`Sticky`, `Shrink`, `Glide`, `Grow`, `Bounce`, `Phase`) di lantai. Seluruh sampel posisi/radius/massa (`ReplaySample`) dan event injakan *pressure plate* direkam per tick `60 Hz` oleh `RouteRecorder`.
+2. **Run 1 Dwell Check:** Saat menyentuh `EXIT`, sistem memeriksa seluruh plate yang memiliki `requiredDwellSeconds > 0`. Jika belum terpenuhi (`insufficientDwellPlates`), pemain diberi prompt untuk mengulang/melanjutkan agar Ghost Run 2 valid.
+3. **Run 2 (Ghost + Sentient Dice Effects):** *Ghost* memutar ulang rekaman Run 1 (`GhostPlayer`) dengan massa Normal (`1.0`). Pemain memulai dengan `startingBallType` milik level dan mengaktifkan ubin dadu yang ditempatkan di Run 1 untuk melewati mekanisme khusus (pintu bertaut plate, pit, tripwire, moving wall, arrow chain, phase barrier) menuju `EXIT`. Pintu dengan `openInRun1: true` terbuka di Run 1 agar Run 1 selalu solvable dengan bola Normal, lalu menutup di Run 2 hingga dibuka plate/tripwire terkait.
 
 ---
 
-### C. Pertemuan 4 (`MP-PM-04.md`) — State Management (`Provider`) & Penyimpanan Lokal (`SharedPreferences`)
-1. **State Management dengan Package `provider` (Latihan 4 `MP-PM-04`):**
-   - Menggantikan *prop drilling* dengan `ChangeNotifierProvider<AppStateProvider>` di `lib/main.dart`.
-   - `AppStateProvider` (`lib/providers/app_state_provider.dart`) meng-extend `ChangeNotifier` dan memanggil `notifyListeners()` saat pengaturan atau progres level berubah.
-   - Screen membaca state secara reaktif dengan `context.watch<AppStateProvider>()` (`MainMenuScreen`, `LevelSelectScreen`, `SettingsScreen`, `ResultsScreen`, `CalibrationScreen`, `GameScreen`) dan memanggil aksi mutasi tanpa rebuild dengan `context.read<AppStateProvider>()`.
-2. **Penyimpanan Lokal `SharedPreferences` & Keamanan Data:**
-   - Hanya data non-sensitif (nama subjek uji, tag lab, mode kontrol, sensitivitas tilt, toggle suara/getar, level terbuka tertinggi, dan best time per level) yang disimpan via `SharedPreferences`.
-   - Tidak ada kredensial, token, atau password plaintext yang disimpan di `SharedPreferences`.
+## 2. Struktur Berkas Proyek (`lib/`, `assets/`, `test/`)
+
+```text
+pm_uas - Copy/
+├── lib/
+│   ├── main.dart                                  # Entry point, init DependencyInjector & Provider
+│   ├── app/
+│   │   ├── app.dart                               # LoopDiceMazeApp, MaterialApp & route generator
+│   │   ├── routes.dart                            # AppRoutes (/, /subject-profile, /levels, /calibration, /game, /results, /settings, /level-maker)
+│   │   └── theme.dart                             # AppTheme, PixelPanel, PixelButton
+│   ├── config/
+│   │   ├── app_config.dart                        # AppConfig (appTitle, defaultSubjectName/Tag, tilt sensitivity/deadzone bounds, totalLevels=26)
+│   │   └── dependency_injector.dart               # DependencyInjector merakit repositories ke AppStateProvider
+│   ├── data/
+│   │   └── level_catalog.dart                     # LevelEntry (+ displayCode `01`,`1B`,`2A–6C`,`07–15`) & LevelCatalog.entries (26 level)
+│   ├── game/
+│   │   ├── game_controller.dart                   # Core simulation engine, Run1/Run2 state, plate/door/wall/arrow/hazard logic
+│   │   ├── game_loop.dart                         # Flutter Ticker fixed-timestep accumulator (60 Hz)
+│   │   ├── game_renderer.dart                     # CustomPainter labirin, sprite/fallback rendering & COL VIZ overlay
+│   │   ├── game_state.dart                        # RunPhase, PlayStatus, GameHudSnapshot, PlacedDiceTile
+│   │   ├── sprite_atlas.dart                      # SpriteAssetPaths & preload/dispose 27 ui.Image PNG
+│   │   ├── input/
+│   │   │   ├── input_controller.dart              # Abstraksi InputController & InputVector
+│   │   │   ├── joystick_input.dart                # Virtual joystick (dead zone & unit-circle clamp)
+│   │   │   └── tilt_input.dart                    # Accelerometer sensors_plus + kalibrasi netral & timeout fallback
+│   │   ├── maze/
+│   │   │   ├── level_definition.dart              # LevelDefinition, MazeRect, PressurePlateDef, DoorDef, MovingWallDef/Waypoint, ArrowTileDef, TripwireDef, SpikeDef, PitDef, WallDef, CheckpointDef
+│   │   │   ├── level_editor_ops.dart              # Pick terkecil, pick overlapping waypoint (last-added wins), move/resize/erase/paintGridRect
+│   │   │   ├── level_loader.dart                  # Parser JSON level & konverter objek/properti
+│   │   │   ├── level_serializer.dart              # Export LevelDefinition -> JSON, blankTemplate, import legacy index.html JSON, LevelValidationResult
+│   │   │   ├── maze_map.dart                      # Grid char parsing (S, E, #, P, .)
+│   │   │   └── tile.dart                          # TileType enum
+│   │   ├── mechanics/
+│   │   │   ├── checkpoint.dart                    # CheckpointState atomic snapshot
+│   │   │   ├── dice_effect.dart                   # DiceEffect (none, sticky, shrink, glide, grow, bounce, phase) + pipCount 1..6
+│   │   │   ├── door.dart                          # DoorState (linked plates AND/OR, openUntilTick, openInRun1)
+│   │   │   ├── hazard.dart                        # HazardEvent & HazardEventType
+│   │   │   ├── moving_wall_state.dart             # Multi-waypoint traversal (pingPong/loop), speed/pause/strength per segmen, Grow resistance
+│   │   │   └── pressure_plate.dart                # PressurePlateState & PlateSnapshot
+│   │   ├── physics/
+│   │   │   ├── ball.dart                          # Ball state (x, y, vx, vy, radius, mass, bounceBoostTicks, attachedWallId, arrowChainCount, cooldowns)
+│   │   │   ├── collision_system.dart              # SolidRect & circle-vs-AABB iteratif (6 iterasi)
+│   │   │   └── movement_config.dart               # MovementConfig & EffectiveBallParams (Speed 1..5, Friction 1..5, penalty, caps)
+│   │   └── replay/
+│   │       ├── ghost_player.dart                  # Playback ReplaySample per tick di Run 2
+│   │       ├── replay_sample.dart                 # ReplaySample & PlateEvent
+│   │       └── route_recorder.dart                # Perekam Run 1 + dwell tracking + truncateToTick pada rewind
+│   ├── models/
+│   │   ├── level_progress.dart                    # LevelProgress + recordCompletion(totalLevels)
+│   │   ├── player_settings.dart                   # PlayerSettings & ControlMode (tilt, joystick)
+│   │   └── run_result.dart                        # RunResult (best time, penalties, rewinds, falls, ghostTouches)
+│   ├── providers/
+│   │   └── app_state_provider.dart                # ChangeNotifierProvider global state
+│   ├── repositories/
+│   │   ├── custom_level_repository.dart           # Abstraksi draft JSON Level Maker
+│   │   ├── custom_level_repository_impl.dart      # SharedPreferences key `ldm_custom_levels_v1`
+│   │   ├── progress_repository.dart               # Abstraksi progres level
+│   │   ├── progress_repository_impl.dart          # SharedPreferences keys `ldm_highest_unlocked_level`, `ldm_best_times_ms`
+│   │   ├── settings_repository.dart               # Abstraksi pengaturan & profil subjek
+│   │   └── settings_repository_impl.dart          # SharedPreferences keys `ldm_subject_*`, `ldm_control_mode`, `ldm_tilt_sensitivity`, `ldm_*_enabled`
+│   ├── screens/
+│   │   ├── main_menu_screen.dart                  # Menu utama (PLAY CHAMBERS, SUBJECT PROFILE, LEVEL MAKER, CALIBRATE/SETTINGS)
+│   │   ├── level_select_screen.dart               # ListView.separated 5 chamber Stage I + status lock & best time
+│   │   ├── subject_profile_screen.dart            # Form profil subjek + validasi GlobalKey<FormState>
+│   │   ├── calibration_screen.dart                # Kalibrasi tilt netral & reticle visual
+│   │   ├── settings_screen.dart                   # Mode kontrol, sensitivitas, audio, getar, reset progres
+│   │   ├── game_screen.dart                       # HUD 2-baris, kanvas game, pool penempatan dadu, Run 1/Run 2 & Playtest debug bar
+│   │   ├── results_screen.dart                    # Ringkasan Run 1 + Run 2 + penalti + next chamber
+│   │   └── level_maker_screen.dart                # Editor adaptif (Desktop 3-kolom & Mobile <840px), Undo, Playtest, Import/Export/Drafts
+│   ├── utils/
+│   │   ├── app_logger.dart                        # Debug-only logging (`kDebugMode`)
+│   │   ├── level_file_exporter.dart               # Abstraksi ekspor file level JSON
+│   │   ├── level_file_exporter_io.dart            # Ekspor IO untuk Windows/Android/Desktop
+│   │   ├── level_file_exporter_stub.dart          # Stub fallback web
+│   │   └── validators.dart                        # Sanitasi & validasi profil subjek
+│   └── widgets/
+│       ├── custom_text_field.dart
+│       ├── level_editor_canvas.dart               # EditorViewport & LevelEditorPainter (grid, waypoints, selection, preview)
+│       ├── level_inspector_panel.dart             # Live property inspector semua tipe objek + multi-waypoint + plate options
+│       ├── pixel_dice_widget.dart                 # PixelDiceFace (sprite + custom pip 2/3) & DiceHudWidget
+│       ├── stat_row.dart
+│       └── virtual_joystick.dart
+├── assets/
+│   ├── levels/                                    # 5 Stage I JSON files (`level_1_first_loop.json` s.d. `level_5_narrow_way.json`)
+│   └── sprite/{ui,actors,tiles}/                  # 27 PNG aset retro pixel-art
+└── test/                                          # 8 berkas test (54 test case terverifikasi)
+```
 
 ---
 
-### D. Pertemuan 5 (`MP-PM-05.md`) — Logging Aman & `ListView`
-1. **`ListView.separated`:**
-   - Digunakan di `LevelSelectScreen` (`lib/screens/level_select_screen.dart`) untuk merender daftar chamber secara modular dengan pemisah yang konsisten.
-2. **Logging Aman:**
-   - `AppLogger` (`lib/utils/app_logger.dart`) membatasi log hanya pada mode debug (`kDebugMode`) dan hanya mencatat tag serta status event, tanpa membocorkan data sensitif.
-3. *(Catatan HTTP & `flutter_secure_storage` dijelaskan pada Bagian Khusus di bawah karena cakupan game MVP adalah 100% offline.)*
+## 3. Spesifikasi Data & Skema JSON Level (`level_*.json`)
+
+### A. Root Schema
+```json
+{
+  "id": "level_3_keep_rolling",
+  "order": 3,
+  "name": "Chamber 03: Keep Rolling",
+  "subtitle": "Glide (#3) momentum, arrow chaining & wall boost",
+  "startingBallType": "none",
+  "dicePlacementPoolSize": 2,
+  "allowedDiceFaces": ["sticky", "shrink", "glide", "grow", "bounce", "phase"],
+  "allowMultipleDiceOnTile": false,
+  "grid": ["###################", "#S...#"],
+  "objects": [ /* ... */ ],
+  "tutorialHints": ["RUN 1: ...", "RUN 2: ..."]
+}
+```
+- **Grid Legend:** `#` (solid wall `grid_wall_*`), `.` / `,` (floor), `S` (spawn 1×1), `E` (exit 1×1), `P` (pit `grid_pit_*` 1×1).
+- **`startingBallType`:** `"none" | "sticky" | "shrink" | "glide" | "grow" | "bounce" | "phase"` (default `"none"`).
+
+### B. Tipe `objects[]` & Properti (`props`)
+1. **`wall`** (`WallDef`):
+   - `{ "x", "y", "w", "h", "props": { "phase": false, "bouncy": false } }`
+2. **`barrier`** (`WallDef`, phase-only barrier):
+   - `{ "x", "y", "w", "h", "props": { "phase": true, "bouncy": false, "barrier": true } }` (diparse sebagai `isBarrier: true`).
+3. **`pit`** (`PitDef`):
+   - `{ "x", "y", "w", "h" }`. Aturan Grow: `isGrowSafe == (w == 1.0 || h == 1.0)`. Pit berdimensi `2×2` atau lebih (`min(w, h) >= 2`) fatal untuk Grow.
+4. **`plate`** (`PressurePlateDef`):
+   - `props`:
+     - `minWeight` (`double`, default `1.0`; Heavy plate = `2.0`+)
+     - `requiredDwell` (`double` detik, dwell minimal pada Run 1 agar Ghost valid di Run 2)
+     - `activationDelay` (`double` detik, lama injakan kontinyu sebelum output plate aktif)
+     - `durationMode`: `"whileHeld"` (aktif selama diinjak) | `"timed"` (aktif selama `effectDuration` detik) | `"permanent"` (latch sekali aktif untuk sisa run / hingga rewind) | `"semiPermanent"` *(alias: `"perPress"`, `"step"`, `"repeatable"` — aktif per tekanan tanpa latch permanen; rotasi arrow berakumulasi tiap injakan, target disable di-toggle)*
+     - `targetAction`: `"disable"` (menutup pit, menonaktifkan spike/tripwire/arrow, atau menghentikan moving wall) | `"rotateArrow"` (memutar `ArrowTileDef` sebesar `arrowRotationDelta`)
+     - `arrowRotationDelta`: `double` derajat (default `90.0`, mis. `-90`, `90`, `180`)
+     - `targets`: `List<String>` ID pit / movingWall / tripwire / spike / arrow
+     - `effectDuration`: `double` detik (untuk `timed`)
+     - `refreshOnStay`: `bool` (default `true`), `endOnRelease`: `bool` (default `false`), `label`: `String?`
+5. **`door`** (`DoorDef`):
+   - `props`: `plates` (`List<String>`), `logic` (`"and"` | `"or"`), `phase` (`bool`), `openInRun1` (`bool`).
+6. **`mwall`** (`MovingWallDef`):
+   - `props`: `toX`, `toY`, `speed` (`default 2.0`), `pause` (`default 0.5`), `strength` (`default 1.5`), `loopMode` (`"pingPong"` | `"loop"`), `attachable` (`bool`, default `true`), `phase` (`bool`), `bouncy` (`bool`), dan opsional `waypoints`: `[{ "x", "y", "speed", "pause", "strength" }, ...]`. Bila `waypoints` kosong, `[toX, toY]` menjadi 1-waypoint otomatis (`effectiveWaypoints`).
+7. **`spike`** (`SpikeDef`):
+   - `props`: opsional `parentWallId` (`String?`), `offsetX` (`double`), `offsetY` (`double`). Posisi dunia dihitung dari posisi parent moving wall setiap tick agar tidak drift.
+8. **`tripwire`** (`TripwireDef`):
+   - `props`: `action` (`"reset"` | `"door"` alias `TripwireAction.openDoor`), `target` (`targetDoorId`), `duration` (`openDuration`, `0` = permanen), `lowSensor` (`bool`).
+9. **`arrow`** (`ArrowTileDef`):
+   - `props`: `dir` (`right=0°`, `downright=45°`, `down=90°`, `downleft=135°`, `left=180°`, `upleft=225°`, `up=270°`, `upright=315°`) atau `angle` (`double`), `force` (`double`, default `18.0`).
+10. **`checkpoint`** (`CheckpointDef`): posisi save/rewind atomik tanpa properti wajib tambahan.
+11. **`spawn` / `exit`** opsional di `objects[]` untuk koordinat non-grid saat impor legacy.
 
 ---
 
-### E. Pertemuan 6 (`MP-PM-06.md`) — Prinsip RPL (SOLID), Repository Pattern, Validasi/Sanitasi, DI, Dartdoc & Unit Test
-1. **Prinsip SOLID:**
-   - **SRP (Single Responsibility):** Tiap kelas memiliki satu tanggung jawab jelas (`CollisionSystem` untuk tabrakan, `RouteRecorder` untuk perekaman Run 1, `GhostPlayer` untuk playback Run 2, `GameRenderer` khusus visual Canvas, `Validators` khusus validasi/sanitasi).
-   - **OCP (Open/Closed):** Efek dadu baru maupun tipe objek/level baru didefinisikan secara data-driven di `DiceEffect` dan JSON level tanpa mengubah logika inti game loop.
-   - **LSP (Liskov Substitution):** `TiltInput` dan `JoystickInput` sama-sama mengimplementasikan abstraksi `InputController` dan dapat ditukar kapan saja saat runtime maupun pengujian.
-   - **ISP (Interface Segregation):** `SettingsRepository` (`load`/`save`) dan `ProgressRepository` (`load`/`save`/`reset`) dipisah menjadi antarmuka kecil yang spesifik.
-   - **DIP (Dependency Inversion):** `AppStateProvider` bergantung pada abstraksi `SettingsRepository` dan `ProgressRepository`, bukan langsung pada implementasi `SharedPreferences`.
-2. **Repository Pattern:**
-   - Abstraksi: `lib/repositories/settings_repository.dart`, `lib/repositories/progress_repository.dart`.
-   - Implementasi: `lib/repositories/settings_repository_impl.dart`, `lib/repositories/progress_repository_impl.dart`.
-3. **Dependency Injection (`DependencyInjector`):**
-   - `lib/config/dependency_injector.dart` merakit instance repository ke `AppStateProvider` dan memudahkan injeksi mock saat pengujian.
-4. **Konfigurasi Terpusat (`AppConfig`):**
-   - `lib/config/app_config.dart` menyimpan konstanta konfigurasi aplikasi sehingga tidak tersebar sebagai *magic value* di UI.
-5. **Validasi Sisi Klien & Sanitasi Input:**
-   - `Validators` (`lib/utils/validators.dart`) menyediakan `sanitize()` (menghapus tag HTML/`<script>`) serta `validateSubjectName()` dan `validateSubjectTag()`.
-   - `SettingsRepositoryImpl.load()` juga memvalidasi ulang data sebelum dipakai.
-6. **Dokumentasi Dartdoc (`///`) & Unit Testing:**
-   - Seluruh API publik pada model, repository, validator, provider, dan komponen game didokumentasikan dengan komentar `///`.
-   - Pengujian unit `Validators` (Latihan 5 `MP-PM-06`) ditulis di `test/utils/validators_test.dart` bersama suite test lainnya.
+## 4. Konstanta Fisika & Mesin Simulasi Deterministik
+
+### A. Konstanta `MovementConfig`
+- `fixedDt = 1/60` detik (`60 Hz`), `maxFrameDt = 0.1s` (anti-spike saat pause/resume), `substeps = 2`, `CollisionSystem` = solver circle-vs-AABB iteratif `6` iterasi.
+- **Base:** `baseRadius = 0.275`, `baseMass = 1.0`, `baseFriction = 3.5`, `baseAccel = 20.0`, `baseMaxSpeed = 10.0`, `hardSpeedLimit = 55.0`.
+- **Skala Speed Dasar (1–5, khusus akselerasi input; momentum eksternal & kombo tidak dipangkas ke batas dasar):** `1 -> 5.0`, `2 -> 7.5`, `3 -> 10.0`, `4 -> 11.5`, `5 -> 13.5`.
+- **Skala Friction (1–5):** `1 -> 0.45`, `2 -> 1.80`, `3 -> 3.50`, `4 -> 6.50`, `5 -> 14.00`.
+- **Tuning Spesifik Bounce (`MovementConfig`, mudah diubah untuk playtest):**
+  - `bounceBoostDurationTicks = 24` (`0.4s`), `bounceCooldownTicks = 10` (`~0.17s` setelah bounce selesai).
+  - `bounceRestitution = 0.96`, `bouncySurfaceRestitution = 1.10`, `bounceMinLaunchSpeed = 9.0`, `bouncySurfaceMinLaunchSpeed = 11.5`, `normalWallKick = 0.75`, `bouncySurfaceWallKick = 2.0`.
+  - `bounceBoostFriction = 0.95`, `bounceAirControlFactor = 0.35`.
+  - **Celeste Wall-Redirect / Super tech:** `bounceTechInputThreshold = 0.5`, `bounceTechAwayDotThreshold = 0.25`, `bounceTechSteerBlend = 0.45`, `bounceTechBonusSpeed = 3.5`.
+- **Tuning Profil Lain:**
+  - `stickyDetachInputThreshold = 0.55`, `stickyDetachCooldownTicks = 18`.
+  - `glideWallBoostSpeed = 4.5`, `glideWallBoostCap = 24.0`, `glideArrowChainStep = 2.0`, `glideArrowChainMaxBonus = 6.0`.
+  - `growWallStrengthTolerance = 0.3` (`mass - strength > 0.3` -> wall berhenti; `|diff| <= 0.3` -> wall lambat `0.35x`; `mass - strength < -0.3` -> wall mendorong Grow).
+- **Penalti Waktu Run 2:** `ghostTouchPenalty = 3.0s`, `pitPenalty = 2.0s`, `spikePenalty = 2.0s`, `tripwirePenalty = 2.0s`, `run2RewindPenalty = 3.0s` (rewind Run 1 gratis & memotong rekaman `RouteRecorder.truncateToTick`).
+
+### B. Pemetaan Sisi Dadu (`DiceEffect` — sinkron `Ball_Mechanics.md`)
+| Pip | Efek | Speed | Friction | Radius | Massa | Perilaku Khas |
+|---:|---|---:|---:|---:|---:|---|
+| 0 | `Normal` (`none`) | 3 (`10.0`) | 3 (`3.5`) | `0.275` | `1.0` | Profil standar Run 1 & Ghost |
+| 1 | `Sticky` | 2 (`7.5`) | 5 (`14.0`) | `0.275` | `1.0` | Menempel pada moving wall `attachable`, kebal pit saat menempel, abaikan arrow |
+| 2 | `Shrink` | 4 (`11.5`) | 2 (`1.8`) | `0.1375` | `0.4` | Lewat celah `0.4` sel, kebal semua tripwire, tidak menekan plate `minWeight >= 1.0` |
+| 3 | `Glide` | 5 (`13.5`) | 1 (`0.45`) | `0.275` | `1.0` | Momentum persisten, boost kontak moving wall, chaining akselerasi arrow tanpa potong batas dasar |
+| 4 | `Grow` | 1 (`5.0`) | 4 (`6.5`) | `0.426` | `2.5` | Menekan heavy plate `>=2.0`, lawan strength moving wall, aman di pit `min(w,h)==1.0` |
+| 5 | `Bounce` | 3 (5*) | 3 (`0.95`*) | `0.275` | `1.0` | Pantul langsung di dinding mana saja (pad `bouncy` lebih kuat) + skalasi kecepatan masuk + *Super Redirect*; `24` tick kebal pit/arrow lalu `bounceCooldownTicks` |
+| 6 | `Phase` | 3 (`10.0`) | 3 (`3.5`) | `0.275` | `1.0` | Tembus dinding/pintu/moving wall bertanda `phaseCompatible: true` |
 
 ---
 
-## 3. Bagian Khusus: Pengetahuan & Implementasi di Luar Modul Praktikum
+## 5. Level Maker, Playtest, Routing & Persistence
 
-Bagian ini mencatat materi teknis penting pada proyek **Loop Dice Maze** yang **tidak dibahas** di modul `MP-PM-02` s.d. `MP-PM-06`:
+### A. Routing & State (`AppRoutes`, `AppStateProvider`)
+- `AppRoutes`: `/` (`MainMenuScreen`), `/subject-profile` (`SubjectProfileScreen`), `/levels` (`LevelSelectScreen`), `/calibration` (`CalibrationScreen`), `/settings` (`SettingsScreen`), `/game` (`GameScreen`), `/results` (`ResultsScreen`), `/level-maker` (`LevelMakerScreen`).
+- `SharedPreferences` keys:
+  - Settings: `ldm_subject_name`, `ldm_subject_tag`, `ldm_control_mode`, `ldm_tilt_sensitivity`, `ldm_sound_enabled`, `ldm_vibration_enabled`.
+  - Progress: `ldm_highest_unlocked_level`, `ldm_best_times_ms` (JSON map `levelId -> ms`).
+  - Custom Level Drafts: `ldm_custom_levels_v1` (JSON array `{id, name, updatedAtIso, jsonString}`).
 
-1. **Alasan Omission Fitur HTTP, `flutter_secure_storage`, dan `.env` (`MP-PM-05` & `MP-PM-06`):**
-   - Sesuai spesifikasi MVP (`Loop_Dice_Maze_MVP_Updated.md` §3 & §7), Loop Dice Maze adalah game **100% offline** tanpa akun online, REST API, maupun API key rahasia. Oleh karena itu, package `http`, `flutter_secure_storage`, dan `flutter_dotenv` sengaja tidak ditambahkan agar proyek tetap ramping tanpa dependency yang tidak terpakai.
-2. **Game Loop Deterministik dengan `Ticker` (`lib/game/game_loop.dart` & `game_controller.dart`):**
-   - Menggunakan Flutter `Ticker` dan *fixed-timestep accumulator* (`fixedDt = 1/60` detik, batas `maxFrameDt = 0.1s`) sehingga simulasi fisika dan timer berjalan independen terhadap *refresh rate* layar (60 Hz / 120 Hz) serta aman dari lonjakan delta waktu saat *pause/resume* atau app pindah ke background (`WidgetsBindingObserver`).
-3. **Rendering 2D Pixel-Art via `CustomPainter` & `Canvas` (`lib/game/game_renderer.dart`):**
-   - Menggambar grid lantai lab, dinding bevel pixel, pit, pressure plate + bar dwell, pintu, moving wall, tripwire, arrow tile, ghost transparan, serta bola makhluk dengan mata yang mengikuti arah gerak.
-   - Menggunakan skala seragam (`min(availW / width, availH / height)`) agar proporsi kotak tile tidak terdistorsi di berbagai ukuran layar ponsel.
-4. **Sistem Fisika 2D & Anti-Tunneling (`lib/game/physics/`):**
-   - Kinematika sederhana berbasis koordinat sel grid: akselerasi vektor input, gaya *arrow tile* (`force / mass`), redaman eksponensial `exp(-friction * dt)`, batas kecepatan maksimum, dan **2 substeps** per tick dengan solver tumbukan **circle-vs-AABB iteratif (6 iterasi)** di `CollisionSystem`.
-5. **Integrasi Sensor Akselerometer (`sensors_plus` pada `lib/game/input/tilt_input.dart`):**
-   - Membaca stream akselerometer, menyimpan offset posisi netral dari `CalibrationScreen`, menerapkan *dead zone* (`0.08`) dan *sensitivity*, serta mendeteksi ketiadaan sensor (error stream atau timeout `1.5s`) untuk menampilkan fallback ke `VirtualJoystickWidget`.
-6. **Sistem Perekaman Run 1, Ghost Run 2 & Cek Dwell (`lib/game/replay/`):**
-   - `RouteRecorder` merekam `ReplaySample` per tick 60 Hz serta menghitung durasi *dwell* di setiap plate. Jika Run 1 selesai dengan dwell di bawah `requiredDwellSeconds`, `GameScreen` menampilkan peringatan jelas agar pemain dapat mengulang Run 1.
-   - `GhostPlayer` memutar ulang rekaman pada Run 2 (tetap di posisi akhir setelah rekaman selesai), menekan plate sesuai posisi/massa rekaman, dan menerapkan penalti sentuh ghost (`+3s`) dengan *spawn grace guard* agar tidak langsung terkena penalti di `t = 0`.
-7. **State Machine Efek Dadu Deterministik & Atomic Rewind (`lib/game/mechanics/`):**
-   - Enam efek (`Sticky`, `Glide`, `Shrink`, `Grow`, `Bounce`, `Phase`) didefinisikan secara terpisah dari `MovementConfig` dasar.
-   - `CheckpointState` menangkap dan memulihkan secara atomik posisi/kecepatan bola, tick simulasi, indeks urutan dadu, efek aktif, trigger yang sudah terpakai, timer pintu, dan `ghostTick` (gratis di Run 1 dengan memotong rekaman `truncateToTick`, penalti `+3s` di Run 2).
-8. **Level Data-Driven JSON (`assets/levels/*.json` & `LevelLoader`):**
-   - Tiga chamber handcrafted (`Chamber 01: First Echo`, `Chamber 02: The Attic`, `Chamber 03: The Cellar`) didefinisikan murni sebagai data JSON, mendukung grid ASCII sekaligus objek sub-sel (celah sempit `0.4` sel, *moving wall*, *low-sensor tripwire*, *phase barrier*, *crossSpeed pit*).
-9. **Optimasi Build Android & Responsivitas Layar Ponsel:**
-   - Penambahan `kotlin.incremental=false` dan `kotlin.compiler.execution.strategy=in-process` pada `android/gradle.properties` untuk mengatasi kegagalan penutupan cache incremental Kotlin (`.tab`) di Windows pada plugin `sensors_plus` & `shared_preferences_android`.
-   - Penyesuaian layout `_buildTopHud` 2-baris pada `GameScreen` agar tidak terjadi overflow horizontal maupun pembungkusan teks timer vertikal pada layar ponsel sempit (`360px`).
-10. **Pipeline Sprite PNG (`assets/sprite/`), `SpriteAtlas` & Fallback Otomatis:**
-   - Seluruh aset visual menggunakan file `.png` terstruktur di bawah `assets/sprite/` dengan subfolder **`ui/`** (background menu `180×320`, logo `256×64`, wajah dadu `32×32`), **`actors/`** (bola per efek & ghost `16×16` s.d. `48×48`), dan **`tiles/`** (ubin lantai, dinding, barrier, pit, plate, pintu, moving wall `48×26`, arrow `32×32`, checkpoint, dice trigger, tripwire `32×8`). Setiap subfolder didaftarkan eksplisit di `pubspec.yaml` dan didokumentasikan di `sprite_list.md`.
-   - `SpriteAtlas` (`lib/game/sprite_atlas.dart`) melakukan *preload* `rootBundle` menjadi `ui.Image` secara asinkron saat `GameScreen._initLevel()` dan membersihkannya via `dispose()` (menerapkan manajemen resource `MP-PM-03`).
-   - `GameRenderer`, `PixelDiceFace`, dan `MainMenuScreen` merender PNG menggunakan **`FilterQuality.none`** (`isAntiAlias = false`) agar pixel art tetap tajam, serta memiliki **fallback otomatis ke gambar primitif `Canvas` / teks** apabila suatu aset PNG gagal dimuat atau belum tersedia.
+### B. Kontrak Level Maker & Playtest (`LevelMakerScreen`, `LevelEditorOps`, `LevelSerializer`)
+- **Layout Adaptif:** Desktop (`width >= 840`) memakai 3 kolom (sidebar `TOOLS` + tombol `UNDO CHANGE` + `CHAMBER SETTINGS`; kanvas tengah; sidebar kanan `INSPECTOR` + `LEVEL JSON`). Mobile (`< 840`) memakai metadata bar, banner seleksi horizontal dengan tombol nudge + `+ MAP WP` + `BASE`, toolstrip bawah (termasuk `Undo` dan `Pan`), serta bottom sheet Inspector.
+- **Interaksi Kanvas:** Klik/drag untuk menempatkan/mengubah ukuran pada grid sesuai `_snapStep` (`1`, `0.5`, `0.25`, `0.1`), pan (klik-tengah/kanan, `Space+drag`, atau mode `Pan`), zoom (wheel). Mode `Select`: pilih objek terkecil di koordinat (`pickObject`); bila objek terpilih adalah `MovingWall`, klik kotak waypoint `#1..#N` memilih dan menggeser waypoint tersebut (**saat multiple waypoint tumpang tindih, indeks terakhir yang ditambahkan diprioritaskan** via `pickMovingWallWaypoint`). Resize melalui handle `10×10` sudut kanan-bawah.
+- **Impor & Ekspor:** `LevelSerializer` mengimpor format sandbox legacy (`index.html`) maupun JSON schema Flutter, memvalidasi ID duplikat/target/ukuran pit Grow (`LevelSerializer.validate`), menyimpan ke `CustomLevelRepository`, dan mengekspor file lewat `LevelFileExporter`.
+- **Playtest Mode (`GameScreen` `isPlaytest: true`):** Membungkus `GameController` langsung dari memori Level Maker dengan debug bar (`COL VIZ` overlay collider/grid/route/links, `STATS` telemetry velocity/radius/mass/tick, `STEP (N)` memajukan tepat `1` tick via `stepSingleFrame()`, serta switcher Run 1 / Run 2).
 
 ---
 
-## 4. Status Verifikasi Terakhir
+## 6. Katalog 26 Chamber Handcrafted (`assets/levels/`)
 
-- `flutter analyze`: **No issues found**
-- `flutter test`: **Seluruh unit & widget test lulus** (`validators_test.dart`, `controls_and_persistence_test.dart`, `maze_and_levels_test.dart`, `physics_and_effects_test.dart`, `replay_ghost_plates_rewind_test.dart`, `sprite_assets_test.dart`, serta `widget_test.dart`).
+Seluruh chamber (`AppConfig.totalLevels = 26`) menggunakan `"startingBallType": "none"` dengan jalur Run 1 solvable oleh bola Normal (`openInRun1: true`), badge `displayCode` di `LevelSelectScreen`, pinch-to-zoom + camera follow di `GameScreen`/`LevelMakerScreen`, objek per-run (`runMode`: `both`/`run1Only`/`run2Only`), serta ubin dadu terauthor (`DiceTileDef` 1–6) di Map Maker:
+- **Dasar Loop & Sandbox:** `01 First Loop`, `1B Dice Toybox` (pool `6`, showcase semua dadu).
+- **Sticky (`2A–2C`):** `2A Sticky Hands` (abaikan angin arrow & tempel moving wall), `2B Sticky Situation` (jembatan pit `5×2`), `2C Ghost Ferry` (ferry + pintu ghost `D1`).
+- **Glide (`3A–3C`):** `3A Slip & Boost` (boost wall vs Sticky), `3B Beat the Laser` (`TW_door` `1.12s` wajib Glide), `3C Corner Slingshot` (Ghost `semiPermanent` `rotateArrow` `90°` + rantai arrow).
+- **Grow (`4A–4C`):** `4A Heavyweight` (`MW_WEAK` + Heavy Plate `2.0`), `4B Pit Geometry` (aturan pit `1×3` & `6×1` aman vs `2×2` fatal), `4C Bigger Problems` (`MW_WEAK` vs `MW_STRONG` + `5×1` pit).
+- **Shrink (`5A–5C`):** `5A Mousehole & Laser` (celah `0.4` + kebal laser), `5B Too Light to Click` (`0.4` massa gagal `P1` sehingga Ghost wajib menekan), `5C Wind Tunnel Squeeze` (dorongan ringan arrow + celah).
+- **Bounce (`6A–6C`):** `6A First Ricochet` (pantul & arc pit `2×4`), `6B Ping, Wait, Pong` (dua hop dipisahkan masa cooldown), `6C Velocity Slingshot` (kombo 2-dadu **Glide → Bounce** melompati `pit_abyss`).
+- **Lanjutan (`07–10`):** `07 Through the Barrier` (Phase `#6`), `08 Three Keys` (Stage III 17×17 Hub + `openInRun1` Exit `E` → Anchor `1→4` North, Shrink `2` West, Glide `3` East), `09 The Long Safe Way` (Stage III 17×17 koridor panjang: Slingshot `2→3` North, Phase `6` SW, Grow `4` SE + `pit_hub_2x2`), `10 A Wall That Helps`.
+- **Stage III–IV Baru (`11–15`):** `11 The Weight of a Ghost` (2 dwell plate berurutan + Heavy Plate Grow), `12 Don't Stop Here` (Glide timed door `0.9s` → Sticky rem & kebal angin Run 2), `13 A Very Narrow Escape` (Shrink celah `0.4` + laser → Grow HVY & pit `5×1`), `14 The Bounce Is the Key` (2 arc Bounce atas angin & pit + cooldown), `15 The Wrong Profile` (Grow lintas pit `5×1` gagal celah exit → Shrink).
+
+---
+
+## 7. Pemetaan Modul Praktikum (`D:\Project\PMUTS\reference`)
+
+- **Pertemuan 2 (`MP-PM-02.md`) — Widget, Layout & SoC:** Pemisahan `StatelessWidget` vs `StatefulWidget`, layout adaptif `Column`/`Row`/`Stack`/`LayoutBuilder`/`Expanded`/`Flexible`, komponen tema `PixelPanel`/`PixelButton`, pemisahan modul `screens/`, `widgets/`, `game/`, dan branch workflow.
+- **Pertemuan 3 (`MP-PM-03.md`) — Lifecycle & Form:** `initState`/`dispose` untuk controller, focus, ticker, sensor, & `SpriteAtlas` agar bebas leak; `GlobalKey<FormState>` + `CustomTextField` di `SubjectProfileScreen`; *Least Privilege* `setState` untuk state lokal saja.
+- **Pertemuan 4 (`MP-PM-04.md`) — Provider & Penyimpanan Lokal:** `ChangeNotifierProvider<AppStateProvider>` (`watch` vs `read`), penyimpanan non-sensitif di `SharedPreferences` (settings, progress, custom drafts).
+- **Pertemuan 5 (`MP-PM-05.md`) — `ListView` & Logging Aman:** `ListView.separated` di `LevelSelectScreen` + daftar scrollable di `LevelMakerScreen`/`LevelInspectorPanel`; `AppLogger` terbatas `kDebugMode` tanpa data sensitif. *(Package `http`, `flutter_secure_storage`, dan `.env` sengaja dihilangkan karena game 100% offline.)*
+- **Pertemuan 6 (`MP-PM-06.md`) — SOLID, Repository, DI, Dartdoc & Test:** SRP/OCP/LSP/ISP/DIP lewat `InputController`, tiga pasangan abstraksi-implementasi Repository (`Settings`, `Progress`, `CustomLevel`), `DependencyInjector`, `AppConfig`, `Validators.sanitize` (`test/utils/validators_test.dart`), Dartdoc `///`, serta pipeline `SpriteAtlas` PNG + fallback Canvas dengan `FilterQuality.none`.
+
+---
+
+## 8. Status Verifikasi Terakhir
+
+- `flutter analyze`: **No issues found!**
+- `flutter test`: **Seluruh unit, simulasi, & widget test lulus (`97/97`)** di 9 berkas test (`controls_and_persistence_test.dart`, `level_maker_test.dart`, `maze_and_levels_test.dart`, `physics_and_effects_test.dart`, `replay_ghost_plates_rewind_test.dart`, `sprite_assets_test.dart`, `stage2_levels_test.dart`, `widget_test.dart`, dan `utils/validators_test.dart`), mencakup round-trip & validasi seluruh 26 chamber serta simulasi end-to-end Run 1 + Run 2.

@@ -1,0 +1,90 @@
+{
+  "id": "level_7_through_the_barrier",
+  "order": 18,
+  "name": "Chamber 07: Through the Barrier",
+  "subtitle": "Phase (#6) passes only the purple phase barrier",
+  "startingBallType": "none",
+  "dicePlacementPoolSize": 2,
+  "grid": [
+    "#############",
+    "#S..........#",
+    "#...........#",
+    "#...........#",
+    "#####...###.#",
+    "#.........#.#",
+    "#.........#.#",
+    "#..........E#",
+    "#.........#.#",
+    "#############"
+  ],
+  "objects": [
+    {
+      "type": "barrier",
+      "id": "phase_barrier",
+      "x": 5.0,
+      "y": 4.0,
+      "w": 3.0,
+      "h": 1.0,
+      "props": {
+        "phase": true,
+        "bouncy": false,
+        "barrier": true
+      }
+    },
+    {
+      "type": "plate",
+      "id": "P1",
+      "x": 2.0,
+      "y": 2.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "minWeight": 1.0,
+        "requiredDwell": 1.5,
+        "activationDelay": 1.0,
+        "durationMode": "permanent",
+        "label": "P1"
+      }
+    },
+    {
+      "type": "pit",
+      "id": "pit_vault",
+      "x": 6.0,
+      "y": 6.0,
+      "w": 2.0,
+      "h": 3.0
+    },
+    {
+      "type": "door",
+      "id": "D1",
+      "x": 10.0,
+      "y": 7.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": ["P1"],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": false
+      }
+    },
+    {
+      "type": "door",
+      "id": "D_R1",
+      "x": 11.0,
+      "y": 4.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": [],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": true
+      }
+    }
+  ],
+  "tutorialHints": [
+    "RUN 1: Charge P1 (2, 2) for 1.5 s, place PHASE (#6) at (6, 3) just above the purple barrier, then take the right hallway (11, 4) to EXIT.",
+    "RUN 2: Phase slips through the purple barrier only. Ordinary walls and the pit still stop you; the Ghost holds P1 so D1 opens for you."
+  ]
+}

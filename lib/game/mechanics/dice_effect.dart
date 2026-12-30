@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 
-/// The sentient six-sided die's deterministic physical effects.
+/// The sentient six-sided die's deterministic physical profiles.
+///
+/// Mapping follows `GameConcept/Ball_Mechanics.md`:
+/// 1 = Sticky, 2 = Shrink, 3 = Glide, 4 = Grow, 5 = Bounce, 6 = Phase.
 enum DiceEffect {
   none,
   sticky,
-  glide,
   shrink,
+  glide,
   grow,
   bounce,
   phase;
@@ -13,28 +16,38 @@ enum DiceEffect {
   String get displayName => switch (this) {
         DiceEffect.none => 'Normal',
         DiceEffect.sticky => 'Sticky',
-        DiceEffect.glide => 'Glide',
         DiceEffect.shrink => 'Shrink',
+        DiceEffect.glide => 'Glide',
         DiceEffect.grow => 'Grow',
         DiceEffect.bounce => 'Bounce',
         DiceEffect.phase => 'Phase',
       };
 
+  String get shortCode => switch (this) {
+        DiceEffect.none => 'NRM',
+        DiceEffect.sticky => 'STK',
+        DiceEffect.shrink => 'SHK',
+        DiceEffect.glide => 'GLD',
+        DiceEffect.grow => 'GRW',
+        DiceEffect.bounce => 'BNC',
+        DiceEffect.phase => 'PHS',
+      };
+
   String get shortDescription => switch (this) {
-        DiceEffect.none => 'Standard lab creature physics',
-        DiceEffect.sticky => 'High grip, stops fast',
-        DiceEffect.glide => 'Low friction, slides far',
-        DiceEffect.shrink => 'Tiny & light, fits 0.4-cell gaps',
-        DiceEffect.grow => 'Heavy & large, presses heavy plates',
-        DiceEffect.bounce => 'Elastic rebounds + speed boost',
-        DiceEffect.phase => 'Passes through phase barriers',
+        DiceEffect.none => 'Normal lab creature (Speed 3, Friction 3)',
+        DiceEffect.sticky => 'Attaches to moving walls, ignores arrows',
+        DiceEffect.shrink => 'Small & light, immune to tripwires',
+        DiceEffect.glide => 'Low friction, wall boost & arrow chains',
+        DiceEffect.grow => 'Heavy, resists walls & crosses 1xN pits',
+        DiceEffect.bounce => 'Rebounds + 24f pit/arrow immunity',
+        DiceEffect.phase => 'Passes phase-tagged barriers & doors',
       };
 
   int get pipCount => switch (this) {
         DiceEffect.none => 0,
         DiceEffect.sticky => 1,
-        DiceEffect.glide => 2,
-        DiceEffect.shrink => 3,
+        DiceEffect.shrink => 2,
+        DiceEffect.glide => 3,
         DiceEffect.grow => 4,
         DiceEffect.bounce => 5,
         DiceEffect.phase => 6,
@@ -43,94 +56,74 @@ enum DiceEffect {
   Color get color => switch (this) {
         DiceEffect.none => const Color(0xFF4FC3F7),
         DiceEffect.sticky => const Color(0xFF9CCC65),
-        DiceEffect.glide => const Color(0xFF80DEEA),
         DiceEffect.shrink => const Color(0xFFFFD54F),
+        DiceEffect.glide => const Color(0xFF80DEEA),
         DiceEffect.grow => const Color(0xFFEF5350),
         DiceEffect.bounce => const Color(0xFFFF8A50),
         DiceEffect.phase => const Color(0xFFBA68C8),
       };
 
+  /// All playable six dice-face profiles in face order (1..6).
+  static const List<DiceEffect> allFaces = [
+    DiceEffect.sticky,
+    DiceEffect.shrink,
+    DiceEffect.glide,
+    DiceEffect.grow,
+    DiceEffect.bounce,
+    DiceEffect.phase,
+  ];
+
   static DiceEffect fromName(String? raw) {
+    final normalized = raw?.trim().toLowerCase();
     return DiceEffect.values.firstWhere(
-      (e) => e.name == raw?.toLowerCase(),
+      (e) => e.name == normalized,
       orElse: () => DiceEffect.none,
     );
   }
+
+  static DiceEffect fromFace(int face) {
+    return switch (face) {
+      1 => DiceEffect.sticky,
+      2 => DiceEffect.shrink,
+      3 => DiceEffect.glide,
+      4 => DiceEffect.grow,
+      5 => DiceEffect.bounce,
+      6 => DiceEffect.phase,
+      _ => DiceEffect.none,
+    };
+  }
 }
 
-/// Configuration for a level's deterministic dice effect sequence.
-class DiceSequenceConfig {
-  const DiceSequenceConfig({
-    required this.effects,
-    this.loop = false,
-    this.startWithFirst = false,
-    this.timedIntervalSeconds = 0,
+/// A dice-changing tile placed by the player during Run 1 and active in Run 2.
+class PlacedDiceTile {
+  const PlacedDiceTile({
+    required this.id,
+    required this.tileX,
+    required this.tileY,
+    required this.effect,
+    required this.order,
+    required this.placedAtTick,
+    this.triggerOnce = true,
   });
 
-  final List<DiceEffect> effects;
-  final bool loop;
+  final String id;
+  final int tileX;
+  final int tileY;
+  final DiceEffect effect;
+  final int order;
+  final int placedAtTick;
+  final bool triggerOnce;
 
-  /// If true, Run 2 immediately activates [effects[0]] at t=0.
-  final bool startWithFirst;
+  int get face => effect.pipCount;
 
-  /// Optional positive interval (in simulation seconds) that also advances the sequence.
-  final double timedIntervalSeconds;
+  bool containsPoint(double x, double y) =>
+      x >= tileX && x < tileX + 1.0 && y >= tileY && y < tileY + 1.0;
 
-  factory DiceSequenceConfig.fromJson(Map<String, dynamic>? json) {
-    if (json == null) {
-      return const DiceSequenceConfig(effects: []);
-    }
-    final rawEffects = json['effects'];
-    final parsed = <DiceEffect>[];
-    if (rawEffects is List) {
-      for (final item in rawEffects) {
-        final eff = DiceEffect.fromName(item?.toString());
-        if (eff != DiceEffect.none) parsed.add(eff);
-      }
-    }
-    return DiceSequenceConfig(
-      effects: List.unmodifiable(parsed),
-      loop: json['loop'] == true,
-      startWithFirst: json['startWithFirst'] == true,
-      timedIntervalSeconds: (json['timedIntervalSeconds'] as num?)?.toDouble() ?? 0,
-    );
-  }
-}
-
-/// Deterministic sequence state machine (restorable by checkpoints).
-class DiceSequence {
-  DiceSequence(this.config)
-      : index = (config.startWithFirst && config.effects.isNotEmpty) ? 0 : -1;
-
-  final DiceSequenceConfig config;
-  int index;
-
-  DiceEffect get current {
-    if (index < 0 || index >= config.effects.length) return DiceEffect.none;
-    return config.effects[index];
-  }
-
-  int peekNextIndex() {
-    final len = config.effects.length;
-    if (len == 0) return -1;
-    final next = index + 1;
-    if (next < len) return next;
-    return config.loop ? 0 : -1;
-  }
-
-  DiceEffect? get nextEffect {
-    final ni = peekNextIndex();
-    return ni >= 0 ? config.effects[ni] : null;
-  }
-
-  DiceEffect? advance() {
-    final ni = peekNextIndex();
-    if (ni < 0) return null;
-    index = ni;
-    return config.effects[index];
-  }
-
-  void reset() {
-    index = (config.startWithFirst && config.effects.isNotEmpty) ? 0 : -1;
+  bool overlapsCircle(double cx, double cy, double r) {
+    final px = cx.clamp(tileX.toDouble(), tileX + 1.0);
+    final py = cy.clamp(tileY.toDouble(), tileY + 1.0);
+    final dx = cx - px;
+    final dy = cy - py;
+    return dx * dx + dy * dy < r * r;
   }
 }

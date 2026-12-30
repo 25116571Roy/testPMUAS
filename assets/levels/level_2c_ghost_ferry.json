@@ -1,0 +1,97 @@
+{
+  "id": "level_2c_ghost_ferry",
+  "order": 5,
+  "name": "Chamber 2C: Ghost Ferry",
+  "subtitle": "Sticky bridge ride + Ghost-held plate gate",
+  "startingBallType": "none",
+  "dicePlacementPoolSize": 2,
+  "grid": [
+    "#############",
+    "#S..........#",
+    "#...........#",
+    "##.########.#",
+    "#...........#",
+    "#.........#.#",
+    "#.........#.#",
+    "#.........#.#",
+    "########..#.#",
+    "#########.#.#",
+    "########.E..#",
+    "#############"
+  ],
+  "objects": [
+    {
+      "type": "plate",
+      "id": "P1",
+      "x": 3.0,
+      "y": 1.0,
+      "w": 1.2,
+      "h": 1.2,
+      "props": {
+        "minWeight": 1.0,
+        "requiredDwell": 2.0,
+        "activationDelay": 1.5,
+        "durationMode": "permanent",
+        "label": "P1"
+      }
+    },
+    {
+      "type": "door",
+      "id": "D_R1",
+      "x": 11.0,
+      "y": 3.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": [],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": true
+      }
+    },
+    {
+      "type": "pit",
+      "id": "pit_main",
+      "x": 3.0,
+      "y": 5.0,
+      "w": 5.0,
+      "h": 2.0
+    },
+    {
+      "type": "mwall",
+      "id": "MW_BRIDGE",
+      "x": 1.5,
+      "y": 5.5,
+      "w": 1.4,
+      "h": 1.0,
+      "props": {
+        "toX": 8.4,
+        "toY": 5.5,
+        "speed": 2.4,
+        "pause": 0.7,
+        "strength": 1.5,
+        "attachable": true,
+        "phase": false,
+        "bouncy": false
+      }
+    },
+    {
+      "type": "door",
+      "id": "D1",
+      "x": 9.0,
+      "y": 9.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": ["P1"],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": true
+      }
+    }
+  ],
+  "tutorialHints": [
+    "RUN 1: Charge P1 (3, 1) for 2.0s, dip down (2, 3) to place STICKY (#1) at (2, 4), then return up and exit via the right hallway (11, 3).",
+    "RUN 2: Sticky carries you over the 5x2 pit onto the shore while your Ghost latches D1 (9, 9) open for your exit!"
+  ]
+}

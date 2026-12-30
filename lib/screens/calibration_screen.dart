@@ -5,6 +5,8 @@ import '../app/routes.dart';
 import '../app/theme.dart';
 import '../data/level_catalog.dart';
 import '../game/input/tilt_input.dart';
+import '../game/maze/level_definition.dart';
+import '../game/replay/replay_sample.dart';
 import '../models/player_settings.dart';
 import '../providers/app_state_provider.dart';
 
@@ -13,11 +15,23 @@ class GameLaunchArgs {
     required this.entry,
     this.neutralX = 0.0,
     this.neutralY = 0.0,
+    this.customLevel,
+    this.isPlaytest = false,
+    this.initialRun1Timeline,
+    this.initialRun1TimeSeconds = 0.0,
+    this.initialRun1Falls = 0,
+    this.initialRun1Rewinds = 0,
   });
 
   final LevelEntry entry;
   final double neutralX;
   final double neutralY;
+  final LevelDefinition? customLevel;
+  final bool isPlaytest;
+  final RecordedTimeline? initialRun1Timeline;
+  final double initialRun1TimeSeconds;
+  final int initialRun1Falls;
+  final int initialRun1Rewinds;
 }
 
 /// Control calibration screen before entering a chamber (MP-PM-03 lifecycle & MP-PM-04 Provider).
@@ -43,6 +57,7 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
     final settings = context.read<AppStateProvider>().settings;
     _tiltInput = TiltInput(
       sensitivity: settings.tiltSensitivity,
+      deadZone: settings.tiltDeadZone,
     );
     if (settings.controlMode == ControlMode.tilt) {
       _tiltInput.start();

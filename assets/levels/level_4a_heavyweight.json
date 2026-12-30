@@ -1,0 +1,70 @@
+{
+  "id": "level_4a_heavyweight",
+  "order": 9,
+  "name": "Chamber 4A: Heavyweight",
+  "subtitle": "Grow (#4) stops weak moving walls & presses heavy plates (no pits)",
+  "startingBallType": "none",
+  "dicePlacementPoolSize": 2,
+  "grid": [
+    "#############",
+    "#S..........#",
+    "#...........#",
+    "#...........#",
+    "###########.#",
+    "#...........#",
+    "#..........E#",
+    "#############"
+  ],
+  "objects": [
+    {
+      "type": "mwall",
+      "id": "MW_WEAK",
+      "x": 4.0,
+      "y": 1.5,
+      "w": 1.0,
+      "h": 1.2,
+      "props": {
+        "toX": 6.5,
+        "toY": 1.5,
+        "speed": 2.2,
+        "pause": 0.4,
+        "strength": 1.0,
+        "attachable": true,
+        "phase": false,
+        "bouncy": false
+      }
+    },
+    {
+      "type": "plate",
+      "id": "P_HVY",
+      "x": 9.0,
+      "y": 1.5,
+      "w": 1.4,
+      "h": 1.4,
+      "props": {
+        "minWeight": 2.0,
+        "requiredDwell": 0.0,
+        "durationMode": "permanent",
+        "label": "HVY"
+      }
+    },
+    {
+      "type": "door",
+      "id": "D1",
+      "x": 11.0,
+      "y": 4.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": ["P_HVY"],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": true
+      }
+    }
+  ],
+  "tutorialHints": [
+    "RUN 1: Walk to (2.5, 2) to place GROW (#4), then pass through open D1 (11, 4) to EXIT.",
+    "RUN 2: Grow has 2.5x mass — push into MW_WEAK (strength 1.0) to stop it cold, then press Heavy Plate HVY (2.0+) to unlock D1!"
+  ]
+}

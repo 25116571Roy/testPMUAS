@@ -1,0 +1,106 @@
+{
+  "id": "level_10_a_wall_that_helps",
+  "order": 21,
+  "name": "Chamber 10: A Wall That Helps",
+  "subtitle": "Same wall, two outcomes: Sticky rides it, Glide is launched by it",
+  "startingBallType": "none",
+  "dicePlacementPoolSize": 3,
+  "grid": [
+    "###############",
+    "#S............#",
+    "#.............#",
+    "#.............#",
+    "##.########.###",
+    "#..########.###",
+    "#.........#..##",
+    "#.........#..##",
+    "########..#.###",
+    "########..#.###",
+    "########..#.###",
+    "########..#.###",
+    "########..#.###",
+    "########..#.###",
+    "#.............#",
+    "#.............#",
+    "#............E#",
+    "###############"
+  ],
+  "objects": [
+    {
+      "type": "pit",
+      "id": "pit_main",
+      "x": 3.0,
+      "y": 6.0,
+      "w": 5.0,
+      "h": 2.0
+    },
+    {
+      "type": "mwall",
+      "id": "MW_FERRY",
+      "x": 1.5,
+      "y": 6.5,
+      "w": 1.4,
+      "h": 1.0,
+      "props": {
+        "toX": 8.4,
+        "toY": 6.5,
+        "speed": 2.2,
+        "pause": 0.8,
+        "strength": 1.5,
+        "attachable": true,
+        "phase": false,
+        "bouncy": false
+      }
+    },
+    {
+      "type": "mwall",
+      "id": "MW_PLUNGER",
+      "x": 11.0,
+      "y": 4.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "toX": 11.0,
+        "toY": 8.0,
+        "speed": 2.2,
+        "pause": 0.8,
+        "strength": 1.5,
+        "attachable": true,
+        "phase": false,
+        "bouncy": false
+      }
+    },
+    {
+      "type": "tripwire",
+      "id": "TW_B",
+      "x": 11.0,
+      "y": 7.3,
+      "w": 1.0,
+      "h": 0.25,
+      "props": {
+        "action": "door",
+        "target": "D_B",
+        "duration": 0.9,
+        "lowSensor": false
+      }
+    },
+    {
+      "type": "door",
+      "id": "D_B",
+      "x": 11.0,
+      "y": 13.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": [],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": true
+      }
+    }
+  ],
+  "tutorialHints": [
+    "RUN 1: Place STICKY (#1) at (2, 5) before the ferry pit, and GLIDE (#3) in the side pocket (12, 6). Reach EXIT through the plunger corridor (11, 4): dodge the wall in the pocket.",
+    "RUN 2: Two ways down. Left: Sticky rides MW_FERRY over the pit. Right: wait in the pocket, step out in front of MW_PLUNGER and let Glide be launched through timed door D_B."
+  ]
+}

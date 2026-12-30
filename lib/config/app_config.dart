@@ -10,5 +10,9 @@ class AppConfig {
   static const double maxTiltSensitivity = 2.5;
   static const double defaultTiltSensitivity = 1.0;
 
-  static const int totalLevels = 3;
+  static const double minTiltDeadZone = 0.02;
+  static const double maxTiltDeadZone = 0.25;
+  static const double defaultTiltDeadZone = 0.08;
+
+  static const int totalLevels = 26;
 }

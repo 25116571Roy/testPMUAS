@@ -58,7 +58,7 @@ class LevelSelectScreen extends StatelessWidget {
                           ),
                         ),
                         child: Text(
-                          '0${entry.order}',
+                          entry.displayCode,
                           style: TextStyle(
                             fontFamily: 'monospace',
                             fontWeight: FontWeight.bold,

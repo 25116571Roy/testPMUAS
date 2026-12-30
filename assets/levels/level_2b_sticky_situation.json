@@ -1,0 +1,87 @@
+{
+  "id": "level_2b_sticky_situation",
+  "order": 4,
+  "name": "Chamber 2B: Sticky Situation",
+  "subtitle": "Stick to the moving bridge to cross the 5x2 pit safely",
+  "startingBallType": "none",
+  "dicePlacementPoolSize": 2,
+  "grid": [
+    "#############",
+    "#S..........#",
+    "#...........#",
+    "#...........#",
+    "#...........#",
+    "##.########.#",
+    "#..########.#",
+    "#.........#.#",
+    "#.........#.#",
+    "########..#.#",
+    "########..#.#",
+    "########.E..#",
+    "#############"
+  ],
+  "objects": [
+    {
+      "type": "mwall",
+      "id": "MW_SAFE",
+      "x": 3.0,
+      "y": 3.0,
+      "w": 1.2,
+      "h": 1.0,
+      "props": {
+        "toX": 7.0,
+        "toY": 3.0,
+        "speed": 2.2,
+        "pause": 0.6,
+        "strength": 1.5,
+        "attachable": true,
+        "phase": false,
+        "bouncy": false
+      }
+    },
+    {
+      "type": "door",
+      "id": "D_R1",
+      "x": 11.0,
+      "y": 5.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": [],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": true
+      }
+    },
+    {
+      "type": "pit",
+      "id": "pit_main",
+      "x": 3.0,
+      "y": 7.0,
+      "w": 5.0,
+      "h": 2.0
+    },
+    {
+      "type": "mwall",
+      "id": "MW_BRIDGE",
+      "x": 1.5,
+      "y": 7.8,
+      "w": 1.4,
+      "h": 1.0,
+      "props": {
+        "toX": 8.4,
+        "toY": 7.8,
+        "speed": 2.2,
+        "pause": 0.8,
+        "strength": 1.5,
+        "attachable": true,
+        "phase": false,
+        "bouncy": false
+      }
+    }
+  ],
+  "tutorialHints": [
+    "RUN 1: Walk down to (2, 6) to place STICKY (#1) before the pit bridge, then return and take the right hallway (11, 5) to EXIT.",
+    "RUN 2: Sticky is pit-safe ONLY while attached to a moving wall. Ride MW_BRIDGE across the 5x2 pit, then detach on solid ground!"
+  ]
+}

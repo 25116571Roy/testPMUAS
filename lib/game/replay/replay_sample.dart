@@ -1,3 +1,5 @@
+import '../mechanics/dice_effect.dart';
+
 /// Single deterministic sample captured during Run 1.
 class ReplaySample {
   const ReplaySample({
@@ -30,19 +32,21 @@ class PlateEvent {
   final bool pressed;
 }
 
-/// Immutable timeline produced by Run 1 for Run 2 ghost playback.
+/// Immutable timeline produced by Run 1 for Run 2 ghost playback and dice layout.
 class RecordedTimeline {
   const RecordedTimeline({
     required this.fixedDt,
     required this.samples,
     required this.plateEvents,
     required this.plateMaxDwellSeconds,
+    this.placedDiceTiles = const [],
   });
 
   final double fixedDt;
   final List<ReplaySample> samples;
   final List<PlateEvent> plateEvents;
   final Map<String, double> plateMaxDwellSeconds;
+  final List<PlacedDiceTile> placedDiceTiles;
 
   bool get isEmpty => samples.isEmpty;
   int get length => samples.length;

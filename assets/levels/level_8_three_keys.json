@@ -1,0 +1,324 @@
+{
+  "id": "level_8_three_keys",
+  "order": 19,
+  "name": "Chamber 08: Three Keys",
+  "subtitle": "Anchor (1->4), Shrink (2), & Glide (3) unlock three wing latches",
+  "startingBallType": "none",
+  "dicePlacementPoolSize": 5,
+  "allowedDiceFaces": [
+    "sticky",
+    "shrink",
+    "glide",
+    "grow"
+  ],
+  "grid": [
+    "#################",
+    "####.........####",
+    "####.........####",
+    "####...##########",
+    "####.........####",
+    "#######..########",
+    "#..###.....#..#.#",
+    "#..#....S.......#",
+    "#.......E.......#",
+    "#..##......#..#.#",
+    "#..##......#..#.#",
+    "#####......######",
+    "#####......######",
+    "#####......######",
+    "#####......######",
+    "#################",
+    "#################"
+  ],
+  "objects": [
+    {
+      "type": "plate",
+      "id": "P_HUB_N",
+      "x": 6,
+      "y": 6,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "minWeight": 1,
+        "requiredDwell": 0,
+        "targets": [
+          "A_NORTH"
+        ],
+        "durationMode": "timed",
+        "effectDuration": 5.5,
+        "label": "N-WIND"
+      }
+    },
+    {
+      "type": "plate",
+      "id": "L_NORTH",
+      "x": 8,
+      "y": 1,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "minWeight": 2,
+        "requiredDwell": 0,
+        "label": "L-N"
+      }
+    },
+    {
+      "type": "plate",
+      "id": "L_WEST",
+      "x": 1,
+      "y": 8,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "minWeight": 0.35,
+        "requiredDwell": 0,
+        "label": "L-W"
+      }
+    },
+    {
+      "type": "plate",
+      "id": "L_EAST",
+      "x": 15,
+      "y": 7.5,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "minWeight": 0.8,
+        "requiredDwell": 0,
+        "label": "L-E"
+      }
+    },
+    {
+      "type": "plate",
+      "id": "P1",
+      "x": 6,
+      "y": 12,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "minWeight": 1,
+        "requiredDwell": 0,
+        "label": "P1"
+      }
+    },
+    {
+      "type": "plate",
+      "id": "P2",
+      "x": 6,
+      "y": 13,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "minWeight": 1,
+        "requiredDwell": 0,
+        "label": "P2"
+      }
+    },
+    {
+      "type": "plate",
+      "id": "P3",
+      "x": 7,
+      "y": 13,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "minWeight": 1,
+        "requiredDwell": 0,
+        "label": "P3"
+      }
+    },
+    {
+      "type": "plate",
+      "id": "P4",
+      "x": 7,
+      "y": 12,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "minWeight": 1,
+        "requiredDwell": 0,
+        "label": "P4"
+      }
+    },
+    {
+      "type": "plate",
+      "id": "P5",
+      "x": 8,
+      "y": 12,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "minWeight": 1,
+        "requiredDwell": 0,
+        "label": "P5"
+      }
+    },
+    {
+      "type": "plate",
+      "id": "P6",
+      "x": 8,
+      "y": 13,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "minWeight": 1,
+        "requiredDwell": 0,
+        "label": "P6"
+      }
+    },
+    {
+      "type": "plate",
+      "id": "P7",
+      "x": 9,
+      "y": 13,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "minWeight": 1,
+        "requiredDwell": 0,
+        "label": "P7"
+      }
+    },
+    {
+      "type": "plate",
+      "id": "P8",
+      "x": 9,
+      "y": 12,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "minWeight": 1,
+        "requiredDwell": 0,
+        "label": "P8"
+      }
+    },
+    {
+      "type": "wall",
+      "id": "w_west_slit_top",
+      "x": 3,
+      "y": 8,
+      "w": 1,
+      "h": 0.3,
+      "props": {
+        "phase": false,
+        "bouncy": false
+      }
+    },
+    {
+      "type": "wall",
+      "id": "w_west_slit_bot",
+      "x": 3,
+      "y": 8.7,
+      "w": 1,
+      "h": 0.3,
+      "props": {
+        "phase": false,
+        "bouncy": false
+      }
+    },
+    {
+      "type": "door",
+      "id": "D_EXIT",
+      "x": 8,
+      "y": 8,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "plates": [
+          "L_NORTH",
+          "L_WEST",
+          "L_EAST"
+        ],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": true
+      }
+    },
+    {
+      "type": "door",
+      "id": "D_EAST",
+      "x": 14.8,
+      "y": 7,
+      "w": 0.2,
+      "h": 2,
+      "props": {
+        "plates": [
+          "L_EAST"
+        ],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": false
+      }
+    },
+    {
+      "type": "pit",
+      "id": "pit_north_side",
+      "x": 10,
+      "y": 4,
+      "w": 3,
+      "h": 1
+    },
+    {
+      "type": "pit",
+      "id": "pit_north_1x9",
+      "x": 4,
+      "y": 2,
+      "w": 9,
+      "h": 1
+    },
+    {
+      "type": "tripwire",
+      "id": "TW_WEST",
+      "x": 2.45,
+      "y": 6,
+      "w": 0.12,
+      "h": 5,
+      "props": {
+        "action": "reset",
+        "lowSensor": true
+      }
+    },
+    {
+      "type": "tripwire",
+      "id": "TW_EAST_SENSOR",
+      "x": 12,
+      "y": 6,
+      "w": 0.14,
+      "h": 5,
+      "props": {
+        "action": "door",
+        "target": "D_EAST",
+        "duration": 0.26,
+        "lowSensor": false
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "A_NORTH",
+      "x": 6,
+      "y": 4,
+      "w": 4,
+      "h": 1,
+      "props": {
+        "dir": "right",
+        "force": 30
+      }
+    },
+    {
+      "type": "dice",
+      "id": "DICE1",
+      "x": 4,
+      "y": 3,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "effect": "sticky",
+        "face": 1
+      }
+    }
+  ],
+  "tutorialHints": [
+    "RUN 1 (Pool 5): Place #1 Sticky at (7, 6), press Hub plate (6, 6) to pause North wind, dash in to place #4 Grow at (5, 3), place #2 Shrink at (6, 7), #3 Glide at (10, 7), then finish on EXIT (8, 8).",
+    "RUN 2: Open all 3 latches! West needs Shrink (#2); East needs a Hub run-up with Glide (#3) to beat the timed door; North uses the Anchor combo (Sticky #1 -> arrows -> Grow #4 across the 1x9 pit)."
+  ]
+}

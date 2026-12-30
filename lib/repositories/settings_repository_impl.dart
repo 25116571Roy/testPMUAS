@@ -14,6 +14,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
   static const String _keySubjectTag = 'ldm_subject_tag';
   static const String _keyControlMode = 'ldm_control_mode';
   static const String _keyTiltSensitivity = 'ldm_tilt_sensitivity';
+  static const String _keyTiltDeadZone = 'ldm_tilt_dead_zone';
   static const String _keySoundEnabled = 'ldm_sound_enabled';
   static const String _keyVibrationEnabled = 'ldm_vibration_enabled';
 
@@ -49,6 +50,8 @@ class SettingsRepositoryImpl implements SettingsRepository {
       final modeStr = prefs.getString(_keyControlMode);
       final sensitivity =
           prefs.getDouble(_keyTiltSensitivity) ?? AppConfig.defaultTiltSensitivity;
+      final deadZone =
+          prefs.getDouble(_keyTiltDeadZone) ?? AppConfig.defaultTiltDeadZone;
       final sound = prefs.getBool(_keySoundEnabled) ?? true;
       final vibration = prefs.getBool(_keyVibrationEnabled) ?? true;
 
@@ -59,6 +62,10 @@ class SettingsRepositoryImpl implements SettingsRepository {
         tiltSensitivity: sensitivity.clamp(
           AppConfig.minTiltSensitivity,
           AppConfig.maxTiltSensitivity,
+        ),
+        tiltDeadZone: deadZone.clamp(
+          AppConfig.minTiltDeadZone,
+          AppConfig.maxTiltDeadZone,
         ),
         soundEnabled: sound,
         vibrationEnabled: vibration,
@@ -84,6 +91,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
       );
       await prefs.setString(_keyControlMode, settings.controlMode.name);
       await prefs.setDouble(_keyTiltSensitivity, settings.tiltSensitivity);
+      await prefs.setDouble(_keyTiltDeadZone, settings.tiltDeadZone);
       await prefs.setBool(_keySoundEnabled, settings.soundEnabled);
       await prefs.setBool(_keyVibrationEnabled, settings.vibrationEnabled);
       return true;

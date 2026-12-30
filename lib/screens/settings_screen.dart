@@ -156,6 +156,40 @@ class SettingsScreen extends StatelessWidget {
                       );
                     },
                   ),
+                  const SizedBox(height: 8),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'TILT DEAD ZONE',
+                        style: TextStyle(
+                          fontFamily: 'monospace',
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
+                      ),
+                      Text(
+                        s.tiltDeadZone.toStringAsFixed(2),
+                        style: const TextStyle(
+                          fontFamily: 'monospace',
+                          color: AppTheme.amberAccent,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                  Slider(
+                    value: s.tiltDeadZone,
+                    min: AppConfig.minTiltDeadZone,
+                    max: AppConfig.maxTiltDeadZone,
+                    divisions: 23,
+                    activeColor: AppTheme.amberAccent,
+                    onChanged: (v) {
+                      provider.updateSettings(
+                        s.copyWith(tiltDeadZone: v),
+                      );
+                    },
+                  ),
                 ],
               ),
             ),

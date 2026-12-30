@@ -1,0 +1,109 @@
+{
+  "id": "level_11_weight_of_a_ghost",
+  "order": 22,
+  "name": "Chamber 11: The Weight of a Ghost",
+  "subtitle": "Hold two Ghost dwell plates in sequence + Grow heavy plate",
+  "startingBallType": "none",
+  "dicePlacementPoolSize": 2,
+  "grid": [
+    "#############",
+    "#S..........#",
+    "#...........#",
+    "#...........#",
+    "#...........#",
+    "######.######",
+    "#...........#",
+    "#...........#",
+    "######.######",
+    "#..........E#",
+    "#############"
+  ],
+  "objects": [
+    {
+      "type": "plate",
+      "id": "P_GHOST_1",
+      "x": 2.8,
+      "y": 2.0,
+      "w": 1.5,
+      "h": 1.5,
+      "props": {
+        "minWeight": 1.0,
+        "requiredDwell": 1.8,
+        "label": "G1"
+      }
+    },
+    {
+      "type": "plate",
+      "id": "P_GHOST_2",
+      "x": 8.5,
+      "y": 2.0,
+      "w": 1.5,
+      "h": 1.5,
+      "props": {
+        "minWeight": 1.0,
+        "requiredDwell": 2.2,
+        "label": "G2"
+      }
+    },
+    {
+      "type": "door",
+      "id": "D_ENTER",
+      "x": 6.0,
+      "y": 5.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": ["P_GHOST_1"],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": true
+      }
+    },
+    {
+      "type": "plate",
+      "id": "P_HVY",
+      "x": 2.5,
+      "y": 6.3,
+      "w": 1.4,
+      "h": 1.4,
+      "props": {
+        "minWeight": 2.0,
+        "requiredDwell": 0.0,
+        "durationMode": "permanent",
+        "label": "HVY"
+      }
+    },
+    {
+      "type": "door",
+      "id": "D_EXIT",
+      "x": 6.0,
+      "y": 8.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": ["P_GHOST_2"],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": true
+      }
+    },
+    {
+      "type": "door",
+      "id": "D_FINAL",
+      "x": 10.0,
+      "y": 9.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": ["P_HVY"],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": true
+      }
+    }
+  ],
+  "tutorialHints": [
+    "RUN 1: Hold Plate G1 for 2.0s, hold Plate G2 for 2.5s+, pass D_ENTER (6, 5), place GROW (#4) at (9, 6), then exit through (6, 8) -> (10, 9).",
+    "RUN 2: Enter D_ENTER while Ghost holds G1, grab GROW (#4) to press Heavy Plate HVY, then cross D_EXIT while Ghost holds G2!"
+  ]
+}

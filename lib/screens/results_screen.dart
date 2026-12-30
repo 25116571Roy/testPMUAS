@@ -23,6 +23,14 @@ class ResultsScreen extends StatelessWidget {
     final settings = context.watch<AppStateProvider>().settings;
     final nextEntry = LevelCatalog.nextAfter(result.levelOrder);
     final currentEntry = LevelCatalog.entryById(result.levelId);
+    final retryRun2Entry = currentEntry ??
+        LevelEntry(
+          id: result.levelId,
+          order: result.levelOrder,
+          name: result.levelName,
+          subtitle: result.customLevel?.subtitle ?? '',
+          assetPath: '',
+        );
 
     return Scaffold(
       appBar: AppBar(
@@ -135,34 +143,69 @@ class ResultsScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  if (nextEntry != null) ...[
+                  if (result.run1Timeline != null) ...[
                     PixelButton(
-                      label: 'NEXT CHAMBER',
-                      icon: Icons.arrow_forward,
-                      accentColor: AppTheme.greenAccent,
-                      filled: true,
+                      label: 'RESET RUN 2 ONLY',
+                      icon: Icons.fast_rewind,
+                      accentColor: AppTheme.amberAccent,
                       onPressed: () {
                         Navigator.of(context).pushReplacementNamed(
-                          AppRoutes.calibration,
-                          arguments: nextEntry,
+                          AppRoutes.game,
+                          arguments: GameLaunchArgs(
+                            entry: retryRun2Entry,
+                            neutralX: result.neutralX,
+                            neutralY: result.neutralY,
+                            customLevel: result.customLevel,
+                            isPlaytest: result.isPlaytest,
+                            initialRun1Timeline: result.run1Timeline,
+                            initialRun1TimeSeconds: result.run1TimeSeconds,
+                            initialRun1Falls: result.run1Falls,
+                            initialRun1Rewinds: result.run1Rewinds,
+                          ),
                         );
                       },
                     ),
                     const SizedBox(height: 10),
                   ],
-                  if (currentEntry != null) ...[
+                  if (result.isPlaytest) ...[
                     PixelButton(
-                      label: 'RETRY CHAMBER',
-                      icon: Icons.replay,
-                      accentColor: AppTheme.cyanAccent,
-                      onPressed: () {
-                        Navigator.of(context).pushReplacementNamed(
-                          AppRoutes.game,
-                          arguments: GameLaunchArgs(entry: currentEntry),
-                        );
-                      },
+                      label: 'BACK TO LEVEL MAKER',
+                      icon: Icons.edit,
+                      accentColor: AppTheme.greenAccent,
+                      filled: true,
+                      onPressed: () => Navigator.of(context).pop(),
                     ),
                     const SizedBox(height: 10),
+                  ] else ...[
+                    if (nextEntry != null) ...[
+                      PixelButton(
+                        label: 'NEXT CHAMBER',
+                        icon: Icons.arrow_forward,
+                        accentColor: AppTheme.greenAccent,
+                        filled: true,
+                        onPressed: () {
+                          Navigator.of(context).pushReplacementNamed(
+                            AppRoutes.calibration,
+                            arguments: nextEntry,
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 10),
+                    ],
+                    if (currentEntry != null) ...[
+                      PixelButton(
+                        label: 'RETRY CHAMBER',
+                        icon: Icons.replay,
+                        accentColor: AppTheme.cyanAccent,
+                        onPressed: () {
+                          Navigator.of(context).pushReplacementNamed(
+                            AppRoutes.game,
+                            arguments: GameLaunchArgs(entry: currentEntry),
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 10),
+                    ],
                   ],
                   PixelButton(
                     label: 'MAIN MENU',

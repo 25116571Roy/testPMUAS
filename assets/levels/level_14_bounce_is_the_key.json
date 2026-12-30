@@ -1,0 +1,93 @@
+{
+  "id": "level_14_bounce_is_the_key",
+  "order": 25,
+  "name": "Chamber 14: The Bounce Is the Key",
+  "subtitle": "Time two Bounce (#5) 0.4s arcs over hazard winds & separated pits",
+  "startingBallType": "none",
+  "dicePlacementPoolSize": 2,
+  "grid": [
+    "##############",
+    "#S...........#",
+    "#...........##",
+    "#....#####..##",
+    "#............#",
+    "#............#",
+    "#............#",
+    "#............#",
+    "#............#",
+    "#...........E#",
+    "##############"
+  ],
+  "objects": [
+    {
+      "type": "door",
+      "id": "D_R1",
+      "x": 11.0,
+      "y": 1.0,
+      "w": 1.0,
+      "h": 2.0,
+      "props": {
+        "plates": [],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": true
+      }
+    },
+    {
+      "type": "wall",
+      "id": "bumper_1",
+      "x": 1.0,
+      "y": 5.0,
+      "w": 0.4,
+      "h": 2.4,
+      "props": {
+        "phase": false,
+        "bouncy": true
+      }
+    },
+    {
+      "type": "pit",
+      "id": "pit_1",
+      "x": 2.6,
+      "y": 4.0,
+      "w": 1.8,
+      "h": 6.0
+    },
+    {
+      "type": "arrow",
+      "id": "A_GUARD",
+      "x": 2.6,
+      "y": 4.0,
+      "w": 1.8,
+      "h": 6.0,
+      "props": {
+        "dir": "down",
+        "force": 40.0
+      }
+    },
+    {
+      "type": "wall",
+      "id": "bumper_2",
+      "x": 6.4,
+      "y": 5.0,
+      "w": 0.4,
+      "h": 2.4,
+      "props": {
+        "phase": false,
+        "bouncy": true
+      }
+    },
+    {
+      "type": "pit",
+      "id": "pit_2",
+      "x": 8.6,
+      "y": 4.0,
+      "w": 2.0,
+      "h": 6.0
+    }
+  ],
+  "tutorialHints": [
+    "RUN 1: Dip to (2.0, 5.5) to place BOUNCE (#5), then take open D_R1 (11, 1) around to EXIT.",
+    "RUN 2: Bounce west off bumper_1 to launch east over pit_1 & wind (0.4s immunity!), wait for cooldown on the middle island, then bounce off bumper_2 across pit_2!"
+  ]
+}

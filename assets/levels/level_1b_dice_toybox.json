@@ -1,0 +1,142 @@
+{
+  "id": "level_1b_dice_toybox",
+  "order": 2,
+  "name": "Chamber 1B: Dice Toybox",
+  "subtitle": "Interactive sandbox: place dice in Run 1 & test faces in Run 2",
+  "startingBallType": "none",
+  "dicePlacementPoolSize": 6,
+  "grid": [
+    "#############",
+    "#S..........#",
+    "#...........#",
+    "#...........#",
+    "#...........#",
+    "#...........#",
+    "#...........#",
+    "#...........#",
+    "###########.#",
+    "#..........E#",
+    "#############"
+  ],
+  "objects": [
+    {
+      "type": "plate",
+      "id": "P1",
+      "x": 3.0,
+      "y": 1.0,
+      "w": 1.2,
+      "h": 1.2,
+      "props": {
+        "minWeight": 1.0,
+        "requiredDwell": 1.0,
+        "activationDelay": 0.5,
+        "durationMode": "permanent",
+        "label": "P1"
+      }
+    },
+    {
+      "type": "mwall",
+      "id": "MW_TOY",
+      "x": 7.0,
+      "y": 2.0,
+      "w": 1.2,
+      "h": 1.0,
+      "props": {
+        "toX": 10.0,
+        "toY": 2.0,
+        "speed": 2.2,
+        "pause": 0.5,
+        "strength": 1.2,
+        "attachable": true,
+        "phase": false,
+        "bouncy": false
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "A_TOY",
+      "x": 6.0,
+      "y": 4.0,
+      "w": 2.0,
+      "h": 1.0,
+      "props": {
+        "dir": "right",
+        "force": 22.0
+      }
+    },
+    {
+      "type": "wall",
+      "id": "slit_top",
+      "x": 2.0,
+      "y": 5.0,
+      "w": 1.0,
+      "h": 0.8,
+      "props": {
+        "phase": false,
+        "bouncy": false
+      }
+    },
+    {
+      "type": "wall",
+      "id": "slit_bot",
+      "x": 2.0,
+      "y": 6.2,
+      "w": 1.0,
+      "h": 0.8,
+      "props": {
+        "phase": false,
+        "bouncy": false
+      }
+    },
+    {
+      "type": "tripwire",
+      "id": "TW_TOY",
+      "x": 3.5,
+      "y": 5.0,
+      "w": 0.25,
+      "h": 2.0,
+      "props": {
+        "action": "reset",
+        "lowSensor": true
+      }
+    },
+    {
+      "type": "pit",
+      "id": "pit_toy_1x2",
+      "x": 6.0,
+      "y": 6.0,
+      "w": 1.0,
+      "h": 2.0
+    },
+    {
+      "type": "wall",
+      "id": "bumper_toy",
+      "x": 8.0,
+      "y": 6.0,
+      "w": 0.4,
+      "h": 2.0,
+      "props": {
+        "phase": false,
+        "bouncy": true
+      }
+    },
+    {
+      "type": "door",
+      "id": "D_GHOST",
+      "x": 11.0,
+      "y": 8.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": ["P1"],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": true
+      }
+    }
+  ],
+  "tutorialHints": [
+    "RUN 1: Charge P1 (3, 1) for 1s, tap a dice face from the bottom-right pool to drop tiles on the floor, then roll around the open center to EXIT!",
+    "RUN 2: Step on any dice tile you placed to test its power (#1 Sticky, #2 Shrink, #3 Glide, #4 Grow, #5 Bounce, #6 Phase), then head through D_GHOST."
+  ]
+}

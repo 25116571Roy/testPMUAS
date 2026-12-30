@@ -2,7 +2,9 @@
 enum HazardEventType {
   pitFall,
   tripwireReset,
+  spikeHit,
   ghostTouch,
+  wallCrush,
 }
 
 class HazardEvent {

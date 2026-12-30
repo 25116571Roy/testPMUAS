@@ -1,0 +1,99 @@
+{
+  "id": "level_12_dont_stop_here",
+  "order": 23,
+  "name": "Chamber 12: Don't Stop Here",
+  "subtitle": "Glide (#3) beats timed door D_RACE, Sticky (#1) brakes past danger wind",
+  "startingBallType": "none",
+  "dicePlacementPoolSize": 2,
+  "grid": [
+    "##############",
+    "#S...........#",
+    "#............#",
+    "###########..#",
+    "#............#",
+    "#............#",
+    "#............#",
+    "#............#",
+    "#E...........#",
+    "##############"
+  ],
+  "objects": [
+    {
+      "type": "arrow",
+      "id": "A1",
+      "x": 4.0,
+      "y": 1.5,
+      "w": 2.5,
+      "h": 1.0,
+      "props": {
+        "dir": "right",
+        "force": 30.0
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "A2",
+      "x": 6.5,
+      "y": 1.5,
+      "w": 2.5,
+      "h": 1.0,
+      "props": {
+        "dir": "right",
+        "force": 30.0
+      }
+    },
+    {
+      "type": "tripwire",
+      "id": "TW_RACE",
+      "x": 4.0,
+      "y": 1.0,
+      "w": 0.25,
+      "h": 2.0,
+      "props": {
+        "action": "door",
+        "target": "D_RACE",
+        "duration": 0.9,
+        "lowSensor": false
+      }
+    },
+    {
+      "type": "door",
+      "id": "D_RACE",
+      "x": 10.0,
+      "y": 1.0,
+      "w": 1.0,
+      "h": 2.0,
+      "props": {
+        "plates": [],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": true
+      }
+    },
+    {
+      "type": "pit",
+      "id": "pit_trap",
+      "x": 6.0,
+      "y": 4.5,
+      "w": 2.0,
+      "h": 2.0
+    },
+    {
+      "type": "arrow",
+      "id": "A_DANGER",
+      "x": 10.0,
+      "y": 4.5,
+      "w": 3.0,
+      "h": 2.0,
+      "props": {
+        "dir": "left",
+        "force": 42.0,
+        "runMode": "run2Only"
+      }
+    }
+  ],
+  "tutorialHints": [
+    "RUN 1: Place GLIDE (#3) at (2, 2), roll past timed D_RACE, place STICKY (#1) at (12, 3), then follow the bottom lane to EXIT.",
+    "RUN 2: Glide chains arrows to beat D_RACE (0.9s), then immediately grab Sticky (#1) at (12, 3) to brake & ignore the Run-2 left wind!"
+  ]
+}

@@ -30,6 +30,7 @@ class PlayerSettings {
     this.subjectTag = AppConfig.defaultSubjectTag,
     this.controlMode = ControlMode.tilt,
     this.tiltSensitivity = AppConfig.defaultTiltSensitivity,
+    this.tiltDeadZone = AppConfig.defaultTiltDeadZone,
     this.soundEnabled = true,
     this.vibrationEnabled = true,
   });
@@ -46,18 +47,22 @@ class PlayerSettings {
   /// Multiplier applied to tilt accelerometer input.
   final double tiltSensitivity;
 
+  /// Dead zone threshold below which minor device tilt is ignored.
+  final double tiltDeadZone;
+
   /// Whether system click cues are enabled.
   final bool soundEnabled;
 
   /// Whether haptic feedback is enabled.
   final bool vibrationEnabled;
 
-  /// Returns a copy with updated fields, clamping [tiltSensitivity] safely.
+  /// Returns a copy with updated fields, clamping [tiltSensitivity] and [tiltDeadZone] safely.
   PlayerSettings copyWith({
     String? subjectName,
     String? subjectTag,
     ControlMode? controlMode,
     double? tiltSensitivity,
+    double? tiltDeadZone,
     bool? soundEnabled,
     bool? vibrationEnabled,
   }) {
@@ -68,6 +73,10 @@ class PlayerSettings {
       tiltSensitivity: (tiltSensitivity ?? this.tiltSensitivity).clamp(
         AppConfig.minTiltSensitivity,
         AppConfig.maxTiltSensitivity,
+      ),
+      tiltDeadZone: (tiltDeadZone ?? this.tiltDeadZone).clamp(
+        AppConfig.minTiltDeadZone,
+        AppConfig.maxTiltDeadZone,
       ),
       soundEnabled: soundEnabled ?? this.soundEnabled,
       vibrationEnabled: vibrationEnabled ?? this.vibrationEnabled,
@@ -82,6 +91,7 @@ class PlayerSettings {
             other.subjectTag == subjectTag &&
             other.controlMode == controlMode &&
             other.tiltSensitivity == tiltSensitivity &&
+            other.tiltDeadZone == tiltDeadZone &&
             other.soundEnabled == soundEnabled &&
             other.vibrationEnabled == vibrationEnabled;
   }
@@ -92,6 +102,7 @@ class PlayerSettings {
         subjectTag,
         controlMode,
         tiltSensitivity,
+        tiltDeadZone,
         soundEnabled,
         vibrationEnabled,
       );

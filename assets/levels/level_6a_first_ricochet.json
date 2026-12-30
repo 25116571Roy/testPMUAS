@@ -1,0 +1,72 @@
+{
+  "id": "level_6a_first_ricochet",
+  "order": 15,
+  "name": "Chamber 6A: First Ricochet",
+  "subtitle": "Bounce (#5) rebounds off any wall with 0.4s pit immunity",
+  "startingBallType": "none",
+  "dicePlacementPoolSize": 2,
+  "grid": [
+    "#############",
+    "#S..........#",
+    "#...........#",
+    "#...........#",
+    "##.########.#",
+    "#...........#",
+    "#...........#",
+    "#..........E#",
+    "#...........#",
+    "#############"
+  ],
+  "objects": [
+    {
+      "type": "wall",
+      "id": "bumper_practice",
+      "x": 1.0,
+      "y": 5.0,
+      "w": 0.4,
+      "h": 3.0,
+      "props": {
+        "phase": false,
+        "bouncy": true
+      }
+    },
+    {
+      "type": "wall",
+      "id": "bumper_launch",
+      "x": 4.0,
+      "y": 8.6,
+      "w": 2.0,
+      "h": 0.4,
+      "props": {
+        "phase": false,
+        "bouncy": true
+      }
+    },
+    {
+      "type": "pit",
+      "id": "pit_gap",
+      "x": 6.0,
+      "y": 5.0,
+      "w": 2.0,
+      "h": 4.0
+    },
+    {
+      "type": "door",
+      "id": "D_R1",
+      "x": 11.0,
+      "y": 4.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": [],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": true
+      }
+    }
+  ],
+  "tutorialHints": [
+    "RUN 1: Walk down (2, 4) to place BOUNCE (#5) at (2, 5), then return up and take the right hallway D_R1 (11, 4) to EXIT.",
+    "RUN 2: Any wall bounces you cleanly, and glowing orange pads bounce extra hard! Glide diagonally off bumper_launch to arc over the 2x4 pit."
+  ]
+}

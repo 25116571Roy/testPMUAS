@@ -136,6 +136,15 @@ class MainMenuScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   PixelButton(
+                    label: 'LEVEL MAKER',
+                    icon: Icons.grid_view,
+                    accentColor: AppTheme.orangeAccent,
+                    onPressed: () {
+                      Navigator.of(context).pushNamed(AppRoutes.levelMaker);
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  PixelButton(
                     label: 'LAB SUBJECT PROFILE',
                     icon: Icons.science_outlined,
                     accentColor: AppTheme.purpleAccent,
@@ -199,16 +208,15 @@ class MainMenuScreen extends StatelessWidget {
         ),
         content: const SingleChildScrollView(
           child: Text(
-            '1. RUN 1 (RECORD): Navigate the chamber and hold pressure plates to charge them. Reach EXIT to save your timeline.\n\n'
-            '2. RUN 2 (GHOST + DICE): A cyan ghost replays your Run 1 route and holds plates to open doors for you!\n\n'
-            '3. SENTIENT DICE: In Run 2, dice tiles roll predetermined effects:\n'
-            '   • Sticky (1): High grip\n'
-            '   • Glide (2): Low friction slide\n'
-            '   • Shrink (3): Tiny & fits narrow gaps\n'
-            '   • Grow (4): Heavy & wide\n'
-            '   • Bounce (5): Wall rebound + speed boost\n'
-            '   • Phase (6): Pass through purple barriers\n\n'
-            '4. REWIND: Free in Run 1, +3s penalty in Run 2. Touching your Ghost adds +3s!',
+            '1. RUN 1 (RECORD + PLACE): Navigate the chamber, hold pressure plates, and tap the 6 dice buttons to place ability tiles from your shared pool.\n\n'
+            '2. RUN 2 (GHOST + DICE): A cyan ghost replays your Run 1 route and holds plates to open doors! Your placed dice tiles transform you:\n'
+            '   • Sticky (1): Rides moving walls, ignores arrows\n'
+            '   • Shrink (2): Fits narrow gaps, ignores tripwires\n'
+            '   • Glide (3): Low friction, wall boost & arrow chains\n'
+            '   • Grow (4): Heavy, resists walls & crosses 1xN pits\n'
+            '   • Bounce (5): Bouncy wall rebound + 24f immunity\n'
+            '   • Phase (6): Passes through phase-tagged barriers\n\n'
+            '3. REWIND: Free in Run 1, +3s penalty in Run 2. Touching your Ghost adds +3s!',
             style: TextStyle(
               fontFamily: 'monospace',
               fontSize: 12,

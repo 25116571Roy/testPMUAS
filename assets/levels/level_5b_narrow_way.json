@@ -1,0 +1,110 @@
+{
+  "id": "level_5b_narrow_way",
+  "order": 13,
+  "name": "Chamber 5B: Too Light to Click",
+  "subtitle": "Shrink (#2) low mass (0.4) fails P1 — plan Ghost timing",
+  "startingBallType": "none",
+  "dicePlacementPoolSize": 2,
+  "grid": [
+    "############",
+    "#S.........#",
+    "#..........#",
+    "#..........#",
+    "#..........#",
+    "#####..###.#",
+    "#........#.#",
+    "#........#.#",
+    "#........#.#",
+    "####.#####.#",
+    "#..........#",
+    "#....E.....#",
+    "############"
+  ],
+  "objects": [
+    {
+      "type": "plate",
+      "id": "P1",
+      "x": 2.0,
+      "y": 2.0,
+      "w": 1.2,
+      "h": 1.2,
+      "props": {
+        "minWeight": 1.0,
+        "requiredDwell": 2.0,
+        "activationDelay": 1.5,
+        "durationMode": "permanent",
+        "label": "P1"
+      }
+    },
+    {
+      "type": "wall",
+      "id": "narrow_divider",
+      "x": 5.4,
+      "y": 5.0,
+      "w": 1.6,
+      "h": 1.0,
+      "props": {
+        "phase": false,
+        "bouncy": false
+      }
+    },
+    {
+      "type": "tripwire",
+      "id": "TW_1",
+      "x": 1.0,
+      "y": 7.3,
+      "w": 8.0,
+      "h": 0.25,
+      "props": {
+        "action": "reset",
+        "lowSensor": true
+      }
+    },
+    {
+      "type": "door",
+      "id": "D1",
+      "x": 4.0,
+      "y": 9.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": ["P1"],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": true
+      }
+    },
+    {
+      "type": "door",
+      "id": "D_R1",
+      "x": 10.0,
+      "y": 5.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": [],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": true
+      }
+    },
+    {
+      "type": "door",
+      "id": "D_R2",
+      "x": 10.0,
+      "y": 9.0,
+      "w": 1.0,
+      "h": 1.0,
+      "props": {
+        "plates": [],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": true
+      }
+    }
+  ],
+  "tutorialHints": [
+    "RUN 1: Charge P1 (2, 2) for 2.0s (your 0.4-mass Shrink can't press it!), place SHRINK (#2) at (4, 2), then exit via the right hallway (10, 5).",
+    "RUN 2: Ghost latches D1 open. Grab Shrink to squeeze through the 0.4-cell gap and ignore TW_1 laser to reach EXIT!"
+  ]
+}
