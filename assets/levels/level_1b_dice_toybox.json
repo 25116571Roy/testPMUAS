@@ -136,7 +136,7 @@
     }
   ],
   "tutorialHints": [
-    "RUN 1: Charge P1 (3, 1) for 1s, tap a dice face from the bottom-right pool to drop tiles on the floor, then roll around the open center to EXIT!",
-    "RUN 2: Step on any dice tile you placed to test its power (#1 Sticky, #2 Shrink, #3 Glide, #4 Grow, #5 Bounce, #6 Phase), then head through D_GHOST."
+    "RUN 1: Try place dice tile and you can see the effect in run 2",
+    "RUN 2: Go To tile that you place in run 1 and experiment with it effect."
   ]
 }

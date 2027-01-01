@@ -847,19 +847,33 @@ class GameRenderer extends CustomPainter {
 
     // 14. Ghost (Run 2)
     final ghostImg = sprites?[SpriteAssetPaths.actorGhost];
+    final ghostCustom = sprites?.isCustom(SpriteAssetPaths.actorGhost) ?? false;
     if (controller.phase == RunPhase.run2Ghost) {
       final gs = controller.ghostPlayer?.currentSample;
       if (gs != null) {
         final gp = toScreenPt(gs.x, gs.y);
         final gr = gs.radius * tilePx;
         if (ghostImg != null) {
-          _drawSprite(
-            canvas,
-            ghostImg,
-            Rect.fromCircle(center: gp, radius: gr),
-            spritePaint,
-            opacity: 0.78,
-          );
+          final ghostRect = Rect.fromCircle(center: gp, radius: gr);
+          if (ghostCustom) {
+            _drawCircularCustomSprite(
+              canvas,
+              ghostImg,
+              ghostRect,
+              spritePaint,
+              ringColor: AppTheme.cyanAccent.withValues(alpha: 0.9),
+              ringWidth: math.max(1.8, gr * 0.16),
+              opacity: 0.80,
+            );
+          } else {
+            _drawSprite(
+              canvas,
+              ghostImg,
+              ghostRect,
+              spritePaint,
+              opacity: 0.78,
+            );
+          }
         } else {
           _drawCreature(
             canvas: canvas,
@@ -882,6 +896,7 @@ class GameRenderer extends CustomPainter {
     final br = controller.ball.radius * tilePx;
     final eff = controller.activeEffect;
     final ballImg = sprites?.ballFor(eff);
+    final ballCustom = sprites?.isBallCustom(eff) ?? false;
     if (controller.ball.isBounceBoosted || controller.ball.isAttached) {
       final ringPaint = Paint()
         ..color = (controller.ball.isBounceBoosted
@@ -910,13 +925,26 @@ class GameRenderer extends CustomPainter {
           ..isAntiAlias = false;
         canvas.drawCircle(bp, br * 1.22, auraPaint);
       }
-      _drawSprite(
-        canvas,
-        ballImg,
-        Rect.fromCircle(center: bp, radius: br),
-        spritePaint,
-        opacity: eff == DiceEffect.phase ? 0.85 : 1.0,
-      );
+      final ballRect = Rect.fromCircle(center: bp, radius: br);
+      if (ballCustom) {
+        _drawCircularCustomSprite(
+          canvas,
+          ballImg,
+          ballRect,
+          spritePaint,
+          ringColor: eff.color,
+          ringWidth: math.max(2.0, br * 0.18),
+          opacity: eff == DiceEffect.phase ? 0.85 : 1.0,
+        );
+      } else {
+        _drawSprite(
+          canvas,
+          ballImg,
+          ballRect,
+          spritePaint,
+          opacity: eff == DiceEffect.phase ? 0.85 : 1.0,
+        );
+      }
     } else {
       _drawCreature(
         canvas: canvas,
@@ -1067,6 +1095,27 @@ class GameRenderer extends CustomPainter {
     );
     paint.color = Color.fromRGBO(255, 255, 255, opacity.clamp(0.0, 1.0));
     canvas.drawImageRect(image, src, dst, paint);
+  }
+
+  void _drawCircularCustomSprite(
+    Canvas canvas,
+    ui.Image image,
+    Rect dst,
+    Paint paint, {
+    required Color ringColor,
+    required double ringWidth,
+    double opacity = 1.0,
+  }) {
+    canvas.save();
+    canvas.clipPath(Path()..addOval(dst));
+    _drawSprite(canvas, image, dst, paint, opacity: opacity);
+    canvas.restore();
+    final ringPaint = Paint()
+      ..color = ringColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = ringWidth
+      ..isAntiAlias = true;
+    canvas.drawCircle(dst.center, dst.width * 0.5, ringPaint);
   }
 
   void _drawTiledSprite(

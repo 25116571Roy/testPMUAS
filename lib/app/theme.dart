@@ -19,6 +19,7 @@ class AppTheme {
   static const Color redAccent = Color(0xFFF87171);
   static const Color purpleAccent = Color(0xFFC084FC);
   static const Color orangeAccent = Color(0xFFFB923C);
+  static const Color pinkAccent = Color(0xFFF472B6);
 
   static const Color textPrimary = Color(0xFFE8EDF5);
   static const Color textMuted = Color(0xFF94A3B8);

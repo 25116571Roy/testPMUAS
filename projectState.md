@@ -22,7 +22,8 @@ Dokumen ini berfungsi sebagai **dokumentasi arsitektur lengkap sekaligus bluepri
   - `assets/sprite/ui/`
   - `assets/sprite/actors/`
   - `assets/sprite/tiles/`
-- **Konfigurasi Build Android (`android/gradle.properties`):**
+- **Konfigurasi Build Android (`android/app/build.gradle.kts` & `android/gradle.properties`):**
+  - `compileSdk = 37` (`android/app/build.gradle.kts`), diperlukan oleh `permission_handler_android` (`14.2.1`).
   - `kotlin.incremental=false` dan `kotlin.compiler.execution.strategy=in-process` (mengatasi kegagalan lock file `.tab` Windows pada plugin `sensors_plus` dan `shared_preferences_android`).
   - `android.useAndroidX=true`, `android.newDsl=false`, `android.builtInKotlin=false`.
 
@@ -81,32 +82,40 @@ pm_uas - Copy/
 │   │       ├── replay_sample.dart                 # ReplaySample & PlateEvent
 │   │       └── route_recorder.dart                # Perekam Run 1 + dwell tracking + truncateToTick pada rewind
 │   ├── models/
+│   │   ├── custom_sprite_pack.dart                # SpriteSlotCatalog (27 slot) & CustomSpritePack (enable toggle + local overrides)
 │   │   ├── level_progress.dart                    # LevelProgress + recordCompletion(totalLevels)
 │   │   ├── player_settings.dart                   # PlayerSettings & ControlMode (tilt, joystick)
 │   │   └── run_result.dart                        # RunResult (best time, penalties, rewinds, falls, ghostTouches)
 │   ├── providers/
-│   │   └── app_state_provider.dart                # ChangeNotifierProvider global state
+│   │   └── app_state_provider.dart                # ChangeNotifierProvider global state (settings, progress, customSprites)
 │   ├── repositories/
 │   │   ├── custom_level_repository.dart           # Abstraksi draft JSON Level Maker
 │   │   ├── custom_level_repository_impl.dart      # SharedPreferences key `ldm_custom_levels_v1`
+│   │   ├── custom_sprite_repository.dart          # Abstraksi custom sprite pack
+│   │   ├── custom_sprite_repository_impl.dart     # SharedPreferences key `ldm_custom_sprite_pack_v1`
 │   │   ├── progress_repository.dart               # Abstraksi progres level
 │   │   ├── progress_repository_impl.dart          # SharedPreferences keys `ldm_highest_unlocked_level`, `ldm_best_times_ms`
 │   │   ├── settings_repository.dart               # Abstraksi pengaturan & profil subjek
 │   │   └── settings_repository_impl.dart          # SharedPreferences keys `ldm_subject_*`, `ldm_control_mode`, `ldm_tilt_sensitivity`, `ldm_*_enabled`
 │   ├── screens/
-│   │   ├── main_menu_screen.dart                  # Menu utama (PLAY CHAMBERS, SUBJECT PROFILE, LEVEL MAKER, CALIBRATE/SETTINGS)
-│   │   ├── level_select_screen.dart               # ListView.separated 5 chamber Stage I + status lock & best time
+│   │   ├── main_menu_screen.dart                  # Menu utama (PLAY CHAMBERS, LEVEL MAKER, CUSTOM SPRITES, SUBJECT PROFILE, SETTINGS)
+│   │   ├── custom_sprites_screen.dart             # Studio Custom Sprites (Kamera/Galeri, crop 128x128, toggle & revert ke original)
+│   │   ├── level_select_screen.dart               # ListView.separated 26 chamber + badge kode & best time
 │   │   ├── subject_profile_screen.dart            # Form profil subjek + validasi GlobalKey<FormState>
 │   │   ├── calibration_screen.dart                # Kalibrasi tilt netral & reticle visual
-│   │   ├── settings_screen.dart                   # Mode kontrol, sensitivitas, audio, getar, reset progres
+│   │   ├── settings_screen.dart                   # Mode kontrol, sensitivitas, audio, getar, Custom Sprites, reset progres
 │   │   ├── game_screen.dart                       # HUD 2-baris, kanvas game, pool penempatan dadu, Run 1/Run 2 & Playtest debug bar
 │   │   ├── results_screen.dart                    # Ringkasan Run 1 + Run 2 + penalti + next chamber
 │   │   └── level_maker_screen.dart                # Editor adaptif (Desktop 3-kolom & Mobile <840px), Undo, Playtest, Import/Export/Drafts
+│   ├── services/
+│   │   └── camera_sprite_service.dart             # image_picker + center-crop 128x128 PNG untuk custom sprites
 │   ├── utils/
 │   │   ├── app_logger.dart                        # Debug-only logging (`kDebugMode`)
+│   │   ├── device_permissions.dart                # Least-privilege runtime permission helper (camera/gallery, MP-PM-10)
 │   │   ├── level_file_exporter.dart               # Abstraksi ekspor file level JSON
 │   │   ├── level_file_exporter_io.dart            # Ekspor IO untuk Windows/Android/Desktop
 │   │   ├── level_file_exporter_stub.dart          # Stub fallback web
+│   │   ├── sprite_file_store.dart                 # Abstraksi baca/tulis PNG custom sprite (`_io` / `_stub`)
 │   │   └── validators.dart                        # Sanitasi & validasi profil subjek
 │   └── widgets/
 │       ├── custom_text_field.dart
@@ -245,11 +254,12 @@ Seluruh chamber (`AppConfig.totalLevels = 26`) menggunakan `"startingBallType": 
 - **Pertemuan 3 (`MP-PM-03.md`) — Lifecycle & Form:** `initState`/`dispose` untuk controller, focus, ticker, sensor, & `SpriteAtlas` agar bebas leak; `GlobalKey<FormState>` + `CustomTextField` di `SubjectProfileScreen`; *Least Privilege* `setState` untuk state lokal saja.
 - **Pertemuan 4 (`MP-PM-04.md`) — Provider & Penyimpanan Lokal:** `ChangeNotifierProvider<AppStateProvider>` (`watch` vs `read`), penyimpanan non-sensitif di `SharedPreferences` (settings, progress, custom drafts).
 - **Pertemuan 5 (`MP-PM-05.md`) — `ListView` & Logging Aman:** `ListView.separated` di `LevelSelectScreen` + daftar scrollable di `LevelMakerScreen`/`LevelInspectorPanel`; `AppLogger` terbatas `kDebugMode` tanpa data sensitif. *(Package `http`, `flutter_secure_storage`, dan `.env` sengaja dihilangkan karena game 100% offline.)*
-- **Pertemuan 6 (`MP-PM-06.md`) — SOLID, Repository, DI, Dartdoc & Test:** SRP/OCP/LSP/ISP/DIP lewat `InputController`, tiga pasangan abstraksi-implementasi Repository (`Settings`, `Progress`, `CustomLevel`), `DependencyInjector`, `AppConfig`, `Validators.sanitize` (`test/utils/validators_test.dart`), Dartdoc `///`, serta pipeline `SpriteAtlas` PNG + fallback Canvas dengan `FilterQuality.none`.
+- **Pertemuan 6 (`MP-PM-06.md`) — SOLID, Repository, DI, Dartdoc & Test:** SRP/OCP/LSP/ISP/DIP lewat `InputController`, empat pasangan abstraksi-implementasi Repository (`Settings`, `Progress`, `CustomLevel`, `CustomSprite`), `DependencyInjector`, `AppConfig`, `Validators.sanitize` (`test/utils/validators_test.dart`), Dartdoc `///`, serta pipeline `SpriteAtlas` PNG + fallback Canvas dengan `FilterQuality.none`.
+- **Pertemuan 10 (`MP-PM-10.md`) — Kamera, Galeri & Interaksi Sentuh:** Fitur **Custom Sprites** (`CustomSpritesScreen`, `CameraSpriteService`, `DevicePermissionHelper`, `CustomSpritePack`) memungkinkan pemain mengambil foto via kamera/galeri dengan *least-privilege runtime permission* (`image_picker` + `permission_handler`), otomatis *center-crop* ke PNG `128×128`, masker bulat + cincin warna profil untuk bola/ghost, *pinch-to-zoom* pratinjau detail, toggle aktif/nonaktif global, dan revert ke sprite original per slot atau seluruhnya.
 
 ---
 
 ## 8. Status Verifikasi Terakhir
 
 - `flutter analyze`: **No issues found!**
-- `flutter test`: **Seluruh unit, simulasi, & widget test lulus (`97/97`)** di 9 berkas test (`controls_and_persistence_test.dart`, `level_maker_test.dart`, `maze_and_levels_test.dart`, `physics_and_effects_test.dart`, `replay_ghost_plates_rewind_test.dart`, `sprite_assets_test.dart`, `stage2_levels_test.dart`, `widget_test.dart`, dan `utils/validators_test.dart`), mencakup round-trip & validasi seluruh 26 chamber serta simulasi end-to-end Run 1 + Run 2.
+- `flutter test`: Terverifikasi pada **10 berkas test** (`controls_and_persistence_test.dart`, `custom_sprites_test.dart`, `level_maker_test.dart`, `maze_and_levels_test.dart`, `physics_and_effects_test.dart`, `replay_ghost_plates_rewind_test.dart`, `sprite_assets_test.dart`, `stage2_levels_test.dart`, `widget_test.dart`, dan `utils/validators_test.dart`); 5 test lama yang bergantung kecepatan/tick di `physics_and_effects_test.dart`, `replay_ghost_plates_rewind_test.dart` (`6C`), dan `stage2_levels_test.dart` (`08`, `11`) masih sensitif terhadap tuning kecepatan manual di `movement_config.dart`.

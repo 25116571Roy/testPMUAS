@@ -87,8 +87,12 @@ class _GameScreenState extends State<GameScreen>
           await LevelCatalog.loadLevel(widget.launchArgs.entry);
       if (!mounted) return;
 
-      // Load PNG sprites asynchronously without delaying chamber startup.
-      SpriteAtlas.loadAll().then((atlas) {
+      final appState = context.read<AppStateProvider>();
+
+      // Load PNG sprites asynchronously (with custom sprite overrides) without delaying chamber startup.
+      SpriteAtlas.loadAll(
+        customPaths: appState.customSprites.effectiveOverrides,
+      ).then((atlas) {
         if (!mounted) {
           atlas.dispose();
           return;
@@ -99,7 +103,7 @@ class _GameScreenState extends State<GameScreen>
         });
       });
 
-      final settings = context.read<AppStateProvider>().settings;
+      final settings = appState.settings;
       final InputController activeInput =
           settings.controlMode == ControlMode.tilt
               ? _tiltInput

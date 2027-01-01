@@ -2,7 +2,7 @@
   "id": "level_1_first_loop",
   "order": 1,
   "name": "Chamber 01: First Loop",
-  "subtitle": "Two-run recording, ghost plate & door basics",
+  "subtitle": "Two-run recording, ghost plate and door basics",
   "startingBallType": "none",
   "dicePlacementPoolSize": 2,
   "grid": [
@@ -49,7 +49,7 @@
     }
   ],
   "tutorialHints": [
-    "RUN 1: Roll onto amber Plate P1 and hold for 2.0s, optionally place a dice tile from the bottom-right pool, then head to EXIT.",
-    "RUN 2: Your Ghost replays Run 1 and holds P1 so Door D1 opens for you! Avoid touching your Ghost."
+    "RUN 1: Roll into Plate and hold,then head to EXIT.",
+    "RUN 2: Your Ghost replays Run 1 and holds plate so Door opens for you! Avoid touching your Ghost."
   ]
 }

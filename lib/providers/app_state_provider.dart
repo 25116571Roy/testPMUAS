@@ -1,13 +1,17 @@
 import 'package:flutter/foundation.dart';
 
 import '../config/app_config.dart';
+import '../models/custom_sprite_pack.dart';
 import '../models/level_progress.dart';
 import '../models/player_settings.dart';
 import '../models/run_result.dart';
+import '../repositories/custom_sprite_repository.dart';
+import '../repositories/custom_sprite_repository_impl.dart';
 import '../repositories/progress_repository.dart';
 import '../repositories/progress_repository_impl.dart';
 import '../repositories/settings_repository.dart';
 import '../repositories/settings_repository_impl.dart';
+import '../utils/sprite_file_store.dart';
 
 /// Global state provider using [ChangeNotifier] + `provider` (MP-PM-04 Latihan 4)
 /// and Repository abstraction via Dependency Inversion (MP-PM-06).
@@ -15,20 +19,27 @@ class AppStateProvider extends ChangeNotifier {
   AppStateProvider({
     SettingsRepository? settingsRepository,
     ProgressRepository? progressRepository,
+    CustomSpriteRepository? customSpriteRepository,
   })  : _settingsRepo = settingsRepository ?? SettingsRepositoryImpl(),
-        _progressRepo = progressRepository ?? ProgressRepositoryImpl();
+        _progressRepo = progressRepository ?? ProgressRepositoryImpl(),
+        _customSpriteRepo =
+            customSpriteRepository ?? CustomSpriteRepositoryImpl();
 
   final SettingsRepository _settingsRepo;
   final ProgressRepository _progressRepo;
+  final CustomSpriteRepository _customSpriteRepo;
 
   PlayerSettings settings = const PlayerSettings();
   LevelProgress progress = const LevelProgress();
+  CustomSpritePack customSprites = CustomSpritePack();
+  int customSpriteRevision = 0;
   bool isLoaded = false;
 
-  /// Loads persisted settings and level progress from repositories.
+  /// Loads persisted settings, level progress, and custom sprites from repositories.
   Future<void> load() async {
     settings = await _settingsRepo.load();
     progress = await _progressRepo.load();
+    customSprites = await _customSpriteRepo.load();
     isLoaded = true;
     notifyListeners();
   }
@@ -38,6 +49,49 @@ class AppStateProvider extends ChangeNotifier {
     settings = next;
     notifyListeners();
     await _settingsRepo.save(next);
+  }
+
+  /// Assigns a cropped local PNG file to [assetPath] and deletes any previous file for that slot.
+  Future<void> setCustomSprite(String assetPath, String localFilePath) async {
+    final prevPath = customSprites.customFileFor(assetPath);
+    customSprites = customSprites.withSlot(assetPath, localFilePath).withEnabled(true);
+    customSpriteRevision++;
+    notifyListeners();
+    await _customSpriteRepo.save(customSprites);
+    if (prevPath != null && prevPath != localFilePath) {
+      await SpriteFileStore.deleteIfExists(prevPath);
+    }
+  }
+
+  /// Reverts a single sprite slot [assetPath] back to the built-in original sprite.
+  Future<void> clearCustomSprite(String assetPath) async {
+    final prevPath = customSprites.customFileFor(assetPath);
+    if (prevPath == null) return;
+    customSprites = customSprites.withoutSlot(assetPath);
+    customSpriteRevision++;
+    notifyListeners();
+    await _customSpriteRepo.save(customSprites);
+    await SpriteFileStore.deleteIfExists(prevPath);
+  }
+
+  /// Toggles whether saved custom sprites are active in gameplay and Level Maker.
+  Future<void> toggleCustomSpritesEnabled(bool enabled) async {
+    customSprites = customSprites.withEnabled(enabled);
+    customSpriteRevision++;
+    notifyListeners();
+    await _customSpriteRepo.save(customSprites);
+  }
+
+  /// Reverts all sprite slots back to original assets and cleans up saved custom files.
+  Future<void> resetAllCustomSprites() async {
+    final oldPaths = List<String>.from(customSprites.customPaths.values);
+    customSprites = CustomSpritePack(enabled: true);
+    customSpriteRevision++;
+    notifyListeners();
+    await _customSpriteRepo.clear();
+    for (final path in oldPaths) {
+      await SpriteFileStore.deleteIfExists(path);
+    }
   }
 
   /// Records completion of a two-run chamber and persists unlocked/best time state.

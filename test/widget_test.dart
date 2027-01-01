@@ -65,6 +65,8 @@ void main() {
     await tester.pumpAndSettle();
 
     // Navigate to Settings
+    await tester.ensureVisible(find.text('SETTINGS'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('SETTINGS'));
     await tester.pumpAndSettle();
     expect(find.text('CONTROL MODE'), findsOneWidget);

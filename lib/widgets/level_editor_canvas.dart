@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
@@ -143,9 +144,48 @@ class LevelEditorPainter extends CustomPainter {
       level.height * s,
     );
 
-    // 1. Board base + grid lines + sub-grid lines when snap < 1
+    // 1. Board base + optional custom floor tiles + grid lines
     p.color = const Color(0xFF1B1F29);
     canvas.drawRect(boardRect, p);
+
+    final spritePaint = Paint()
+      ..filterQuality = FilterQuality.none
+      ..isAntiAlias = false;
+
+    void drawCustomCellSprite(ui.Image img, Rect dst, {double opacity = 1.0}) {
+      spritePaint.color = Color.fromRGBO(255, 255, 255, opacity);
+      canvas.drawImageRect(
+        img,
+        Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()),
+        dst,
+        spritePaint,
+      );
+      spritePaint.color = const Color(0xFFFFFFFF);
+    }
+
+    final customFloorA = (sprites?.isCustom(SpriteAssetPaths.tileFloorA) ?? false)
+        ? sprites![SpriteAssetPaths.tileFloorA]
+        : null;
+    final customFloorB = (sprites?.isCustom(SpriteAssetPaths.tileFloorB) ?? false)
+        ? sprites![SpriteAssetPaths.tileFloorB]
+        : null;
+    if (customFloorA != null || customFloorB != null) {
+      for (var gy = 0; gy < level.height; gy++) {
+        for (var gx = 0; gx < level.width; gx++) {
+          final isEven = (gx + gy).isEven;
+          final img = isEven ? customFloorA : customFloorB;
+          if (img != null) {
+            drawCustomCellSprite(
+              img,
+              viewport.rectToScreen(
+                MazeRect(gx.toDouble(), gy.toDouble(), 1.0, 1.0),
+              ),
+              opacity: 0.72,
+            );
+          }
+        }
+      }
+    }
 
     if (s >= 8) {
       final gridPaint = Paint()
@@ -194,10 +234,17 @@ class LevelEditorPainter extends CustomPainter {
     // 2. Plates
     for (final plate in level.plates) {
       final r = viewport.rectToScreen(plate.rect);
-      final color =
-          plate.minWeight > 1.0 ? AppTheme.redAccent : const Color(0xFFD4B200);
-      p.color = color.withValues(alpha: 0.28);
-      canvas.drawRect(r.deflate(2), p);
+      final isHeavy = plate.minWeight > 1.0;
+      final color = isHeavy ? AppTheme.redAccent : const Color(0xFFD4B200);
+      final platePath = isHeavy
+          ? SpriteAssetPaths.tilePlateHeavy
+          : SpriteAssetPaths.tilePlateIdle;
+      if (sprites?.isCustom(platePath) ?? false) {
+        drawCustomCellSprite(sprites![platePath]!, r.deflate(2));
+      } else {
+        p.color = color.withValues(alpha: 0.28);
+        canvas.drawRect(r.deflate(2), p);
+      }
       _drawBorder(canvas, r.deflate(2), color, 1.8);
       if (s >= 18) {
         _drawCenteredText(
@@ -211,6 +258,9 @@ class LevelEditorPainter extends CustomPainter {
     }
 
     // 3. Arrows
+    final customArrow = (sprites?.isCustom(SpriteAssetPaths.tileArrowRight) ?? false)
+        ? sprites![SpriteAssetPaths.tileArrowRight]
+        : null;
     for (final a in level.arrows) {
       final r = viewport.rectToScreen(a.rect);
       p.color = const Color(0xFF4AA3FF).withValues(alpha: 0.14);
@@ -219,16 +269,24 @@ class LevelEditorPainter extends CustomPainter {
       canvas.save();
       canvas.translate(r.center.dx, r.center.dy);
       canvas.rotate(a.angleDegrees * math.pi / 180.0);
-      final k = math.min(r.width, r.height) * 0.28;
-      final arrowP = Paint()
-        ..color = const Color(0xFF4AA3FF)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = math.max(1.8, k * 0.3);
-      final path = Path()
-        ..moveTo(-k * 0.5, -k * 0.6)
-        ..lineTo(k * 0.5, 0)
-        ..lineTo(-k * 0.5, k * 0.6);
-      canvas.drawPath(path, arrowP);
+      if (customArrow != null) {
+        final side = math.min(r.width, r.height);
+        drawCustomCellSprite(
+          customArrow,
+          Rect.fromCenter(center: Offset.zero, width: side, height: side),
+        );
+      } else {
+        final k = math.min(r.width, r.height) * 0.28;
+        final arrowP = Paint()
+          ..color = const Color(0xFF4AA3FF)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = math.max(1.8, k * 0.3);
+        final path = Path()
+          ..moveTo(-k * 0.5, -k * 0.6)
+          ..lineTo(k * 0.5, 0)
+          ..lineTo(-k * 0.5, k * 0.6);
+        canvas.drawPath(path, arrowP);
+      }
       canvas.restore();
     }
 
@@ -267,10 +325,17 @@ class LevelEditorPainter extends CustomPainter {
     }
 
     // 5. Pits
+    final customPit = (sprites?.isCustom(SpriteAssetPaths.tilePit) ?? false)
+        ? sprites![SpriteAssetPaths.tilePit]
+        : null;
     for (final pit in level.pits) {
       final r = viewport.rectToScreen(pit.rect);
-      p.color = const Color(0xFF000000);
-      canvas.drawRect(r, p);
+      if (customPit != null) {
+        drawCustomCellSprite(customPit, r);
+      } else {
+        p.color = const Color(0xFF000000);
+        canvas.drawRect(r, p);
+      }
       _drawBorder(
         canvas,
         r.deflate(1),
@@ -290,8 +355,12 @@ class LevelEditorPainter extends CustomPainter {
 
     // 6. Spawn & Exit
     final spawnR = viewport.rectToScreen(level.spawnRect);
-    p.color = const Color(0xFF3DDC84).withValues(alpha: 0.2);
-    canvas.drawRect(spawnR.deflate(2), p);
+    if (sprites?.isCustom(SpriteAssetPaths.tileSpawn) ?? false) {
+      drawCustomCellSprite(sprites![SpriteAssetPaths.tileSpawn]!, spawnR.deflate(2));
+    } else {
+      p.color = const Color(0xFF3DDC84).withValues(alpha: 0.2);
+      canvas.drawRect(spawnR.deflate(2), p);
+    }
     _drawBorder(canvas, spawnR.deflate(2), const Color(0xFF3DDC84), 2.0);
     _drawCenteredText(
       canvas,
@@ -302,8 +371,12 @@ class LevelEditorPainter extends CustomPainter {
     );
 
     final exitR = viewport.rectToScreen(level.exitRect);
-    p.color = const Color(0xFF26C6DA).withValues(alpha: 0.2);
-    canvas.drawRect(exitR.deflate(2), p);
+    if (sprites?.isCustom(SpriteAssetPaths.tileExit) ?? false) {
+      drawCustomCellSprite(sprites![SpriteAssetPaths.tileExit]!, exitR.deflate(2));
+    } else {
+      p.color = const Color(0xFF26C6DA).withValues(alpha: 0.2);
+      canvas.drawRect(exitR.deflate(2), p);
+    }
     _drawBorder(canvas, exitR.deflate(2), const Color(0xFF26C6DA), 2.0);
     _drawCenteredText(
       canvas,
@@ -341,12 +414,20 @@ class LevelEditorPainter extends CustomPainter {
     }
 
     // 8. Doors
+    final customDoorClosed =
+        (sprites?.isCustom(SpriteAssetPaths.tileDoorClosed) ?? false)
+            ? sprites![SpriteAssetPaths.tileDoorClosed]
+            : null;
     for (final d in level.doors) {
       final r = viewport.rectToScreen(d.rect);
-      p.color = d.phaseCompatible
-          ? const Color(0xFF6B21A8)
-          : const Color(0xFFA8693A);
-      canvas.drawRect(r, p);
+      if (customDoorClosed != null) {
+        drawCustomCellSprite(customDoorClosed, r);
+      } else {
+        p.color = d.phaseCompatible
+            ? const Color(0xFF6B21A8)
+            : const Color(0xFFA8693A);
+        canvas.drawRect(r, p);
+      }
       _drawBorder(
         canvas,
         r.deflate(1),
@@ -436,8 +517,15 @@ class LevelEditorPainter extends CustomPainter {
           );
         }
       }
-      p.color = const Color(0xFFE08A3C);
-      canvas.drawRect(r, p);
+      if (sprites?.isCustom(SpriteAssetPaths.tileMovingWall) ?? false) {
+        drawCustomCellSprite(
+          sprites![SpriteAssetPaths.tileMovingWall]!,
+          r,
+        );
+      } else {
+        p.color = const Color(0xFFE08A3C);
+        canvas.drawRect(r, p);
+      }
       _drawBorder(
         canvas,
         r.deflate(1),
@@ -459,14 +547,19 @@ class LevelEditorPainter extends CustomPainter {
 
     // 10. Static walls & Barriers
     final wallImg = sprites?[SpriteAssetPaths.tileWall];
-    final spritePaint = Paint()
-      ..filterQuality = FilterQuality.none
-      ..isAntiAlias = false;
+    final customBarrier =
+        (sprites?.isCustom(SpriteAssetPaths.tileBarrierPhase) ?? false)
+            ? sprites![SpriteAssetPaths.tileBarrierPhase]
+            : null;
     for (final w in level.walls) {
       final r = viewport.rectToScreen(w.rect);
       if (w.isBarrier) {
-        p.color = const Color(0xFFB47CFF).withValues(alpha: 0.35);
-        canvas.drawRect(r, p);
+        if (customBarrier != null) {
+          drawCustomCellSprite(customBarrier, r, opacity: 0.78);
+        } else {
+          p.color = const Color(0xFFB47CFF).withValues(alpha: 0.35);
+          canvas.drawRect(r, p);
+        }
         _drawDashedRect(canvas, r.deflate(1), const Color(0xFFB47CFF), 2.0);
       } else if (wallImg != null &&
           w.id.startsWith('grid_wall_') &&
@@ -478,6 +571,14 @@ class LevelEditorPainter extends CustomPainter {
           r,
           spritePaint,
         );
+      } else if ((sprites?.isCustom(SpriteAssetPaths.tileWall) ?? false) &&
+          wallImg != null) {
+        drawCustomCellSprite(wallImg, r);
+        if (w.phaseCompatible) {
+          _drawDashedRect(canvas, r.deflate(2), const Color(0xFFB47CFF), 2.0);
+        } else if (w.bouncy) {
+          _drawBorder(canvas, r.deflate(1), const Color(0xFFFF8A50), 2.0);
+        }
       } else {
         p.color = const Color(0xFF8A93A6);
         canvas.drawRect(r, p);

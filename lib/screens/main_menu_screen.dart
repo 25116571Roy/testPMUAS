@@ -145,6 +145,15 @@ class MainMenuScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   PixelButton(
+                    label: 'CUSTOM SPRITES',
+                    icon: Icons.photo_camera_outlined,
+                    accentColor: AppTheme.pinkAccent,
+                    onPressed: () {
+                      Navigator.of(context).pushNamed(AppRoutes.customSprites);
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  PixelButton(
                     label: 'LAB SUBJECT PROFILE',
                     icon: Icons.science_outlined,
                     accentColor: AppTheme.purpleAccent,

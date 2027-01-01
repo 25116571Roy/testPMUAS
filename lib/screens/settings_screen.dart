@@ -253,6 +253,50 @@ class SettingsScreen extends StatelessWidget {
                 ],
               ),
             ),
+            const SizedBox(height: 14),
+            PixelPanel(
+              borderColor: AppTheme.pinkAccent,
+              child: Row(
+                children: [
+                  const Icon(Icons.photo_camera_outlined, color: AppTheme.pinkAccent),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'CUSTOM SPRITES',
+                          style: TextStyle(
+                            fontFamily: 'monospace',
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                            color: AppTheme.textPrimary,
+                          ),
+                        ),
+                        Text(
+                          provider.customSprites.hasAnyCustom
+                              ? '${provider.customSprites.customCount} custom (${provider.customSprites.enabled ? "Active" : "Paused"})'
+                              : 'Using original pixel sprites',
+                          style: const TextStyle(
+                            fontFamily: 'monospace',
+                            fontSize: 11,
+                            color: AppTheme.textMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  PixelButton(
+                    label: 'OPEN',
+                    compact: true,
+                    accentColor: AppTheme.pinkAccent,
+                    onPressed: () {
+                      Navigator.of(context).pushNamed(AppRoutes.customSprites);
+                    },
+                  ),
+                ],
+              ),
+            ),
             const SizedBox(height: 18),
             PixelButton(
               label: 'RESET SAVED PROGRESS',

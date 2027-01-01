@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 
 import '../app/routes.dart';
 import '../app/theme.dart';
@@ -14,6 +15,7 @@ import '../game/maze/level_serializer.dart';
 import '../game/maze/tile.dart';
 import '../game/mechanics/dice_effect.dart';
 import '../game/sprite_atlas.dart';
+import '../providers/app_state_provider.dart';
 import '../repositories/custom_level_repository.dart';
 import '../repositories/custom_level_repository_impl.dart';
 import '../screens/calibration_screen.dart';
@@ -60,6 +62,7 @@ class _LevelMakerScreenState extends State<LevelMakerScreen> {
   final TextEditingController _jsonLiveCtrl = TextEditingController();
 
   SpriteAtlas? _sprites;
+  int _loadedSpriteRevision = -1;
   EditorTool _activeTool = EditorTool.wall;
   SelectedObjectRef? _selected;
   int? _selectedWaypointIndex;
@@ -94,7 +97,30 @@ class _LevelMakerScreenState extends State<LevelMakerScreen> {
     _draftRepo = widget.customLevelRepository ?? CustomLevelRepositoryImpl();
     _level = LevelSerializer.blankTemplate();
     _refreshLiveJson();
-    SpriteAtlas.loadAll().then((atlas) {
+    _reloadSpritesIfNeeded();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reloadSpritesIfNeeded();
+  }
+
+  void _reloadSpritesIfNeeded() {
+    AppStateProvider? provider;
+    try {
+      provider = context.read<AppStateProvider>();
+    } catch (_) {
+      return;
+    }
+    if (_loadedSpriteRevision == provider.customSpriteRevision &&
+        _sprites != null) {
+      return;
+    }
+    _loadedSpriteRevision = provider.customSpriteRevision;
+    SpriteAtlas.loadAll(
+      customPaths: provider.customSprites.effectiveOverrides,
+    ).then((atlas) {
       if (!mounted) {
         atlas.dispose();
         return;

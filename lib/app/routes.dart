@@ -10,4 +10,5 @@ class AppRoutes {
   static const String results = '/results';
   static const String settings = '/settings';
   static const String levelMaker = '/level-maker';
+  static const String customSprites = '/custom-sprites';
 }

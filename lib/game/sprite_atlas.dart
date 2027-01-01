@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 
 import '../utils/app_logger.dart';
+import '../utils/sprite_file_store.dart';
 import 'mechanics/dice_effect.dart';
 
 /// Canonical asset paths for all PNG sprites under `assets/sprite/`.
@@ -121,9 +122,11 @@ abstract class SpriteAssetPaths {
 /// Decoded GPU-backed `dart:ui` images used by [GameRenderer].
 /// Any missing asset stays absent so [GameRenderer] falls back to Canvas shapes.
 class SpriteAtlas {
-  SpriteAtlas._(this._images);
+  SpriteAtlas._(this._images, [Set<String> customKeys = const {}])
+      : _customKeys = Set.unmodifiable(customKeys);
 
   final Map<String, ui.Image> _images;
+  final Set<String> _customKeys;
   bool _disposed = false;
 
   /// Number of PNG sprites currently loaded into memory.
@@ -132,19 +135,47 @@ class SpriteAtlas {
   /// Returns whether no sprites were loaded (triggers pure Canvas fallback).
   bool get isEmpty => _images.isEmpty;
 
+  /// Returns whether [path] is currently overridden by a user custom sprite.
+  bool isCustom(String path) => !_disposed && _customKeys.contains(path);
+
+  /// Returns whether the active ball sprite for [effect] is a custom user override.
+  bool isBallCustom(DiceEffect effect) =>
+      isCustom(SpriteAssetPaths.ballSpritePath(effect));
+
   /// Looks up a decoded sprite by asset path, or `null` if unavailable.
   ui.Image? operator [](String path) => _disposed ? null : _images[path];
 
   /// Looks up the active ball sprite for [effect].
   ui.Image? ballFor(DiceEffect effect) => this[SpriteAssetPaths.ballSpritePath(effect)];
 
-  /// Preloads all in-game canvas PNG sprites from [bundle] (defaults to [rootBundle]).
-  static Future<SpriteAtlas> loadAll({AssetBundle? bundle}) async {
+  /// Preloads all in-game canvas PNG sprites from [bundle] (defaults to [rootBundle]),
+  /// applying any file-backed overrides in [customPaths] first with automatic fallback.
+  static Future<SpriteAtlas> loadAll({
+    AssetBundle? bundle,
+    Map<String, String> customPaths = const {},
+  }) async {
     final source = bundle ?? rootBundle;
     final loaded = <String, ui.Image>{};
+    final customKeys = <String>{};
 
     await Future.wait(
       SpriteAssetPaths.gameCanvasPaths.map((path) async {
+        final customFile = customPaths[path];
+        if (customFile != null && customFile.isNotEmpty) {
+          try {
+            final customBytes = await SpriteFileStore.readBytes(customFile);
+            if (customBytes != null && customBytes.isNotEmpty) {
+              loaded[path] = await _decodePng(customBytes);
+              customKeys.add(path);
+              return;
+            }
+          } catch (err) {
+            AppLogger.warning(
+              'SpriteAtlas',
+              'Custom sprite fallback for "$path": $err',
+            );
+          }
+        }
         try {
           final data = await source.load(path);
           final image = await _decodePng(data.buffer.asUint8List());
@@ -157,9 +188,9 @@ class SpriteAtlas {
 
     AppLogger.info(
       'SpriteAtlas',
-      'Loaded ${loaded.length}/${SpriteAssetPaths.gameCanvasPaths.length} canvas PNG sprites',
+      'Loaded ${loaded.length}/${SpriteAssetPaths.gameCanvasPaths.length} canvas PNG sprites (${customKeys.length} custom)',
     );
-    return SpriteAtlas._(loaded);
+    return SpriteAtlas._(loaded, customKeys);
   }
 
   static Future<ui.Image> _decodePng(Uint8List bytes) {
