@@ -26,11 +26,17 @@ class Ball {
   /// Cooldown ticks after a bounce ends before another bounce can trigger.
   int bounceCooldownTicks = 0;
 
-  /// ID of the moving wall Sticky is currently attached to, if any.
+  /// ID of the wall/door/moving wall Sticky is currently clinging to, if any.
   String? attachedWallId;
 
-  /// Cooldown ticks preventing immediate re-attach right after detaching.
+  /// ID of the wall Sticky most recently pushed away from (avoids instant re-snap).
+  String? lastDetachedWallId;
+
+  /// Cooldown ticks preventing immediate re-attach to [lastDetachedWallId] after pushing away.
   int attachCooldownTicks = 0;
+
+  /// Celeste-style coyote grace ticks keeping pit immunity briefly after leaving a wall.
+  int stickyCoyoteTicks = 0;
 
   /// Cooldown ticks preventing multi-substep Glide wall-boost stacking.
   int glideWallBoostCooldownTicks = 0;
@@ -56,7 +62,9 @@ class Ball {
     bounceBoostTicks = 0;
     bounceCooldownTicks = 0;
     attachedWallId = null;
+    lastDetachedWallId = null;
     attachCooldownTicks = 0;
+    stickyCoyoteTicks = 0;
     glideWallBoostCooldownTicks = 0;
     lastArrowId = null;
     arrowChainCount = 0;

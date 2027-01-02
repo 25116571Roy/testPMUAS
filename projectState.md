@@ -206,7 +206,7 @@ pm_uas - Copy/
   - `bounceBoostFriction = 0.95`, `bounceAirControlFactor = 0.35`.
   - **Celeste Wall-Redirect / Super tech:** `bounceTechInputThreshold = 0.5`, `bounceTechAwayDotThreshold = 0.25`, `bounceTechSteerBlend = 0.45`, `bounceTechBonusSpeed = 3.5`.
 - **Tuning Profil Lain:**
-  - `stickyDetachInputThreshold = 0.55`, `stickyDetachCooldownTicks = 18`.
+  - `stickyGrabMargin = 0.16`, `stickyWallCoyoteTicks = 9` (menempel ke moving wall, dinding statis, maupun pintu dalam radius + grab margin bahkan saat moving wall pause; tetap bisa bergerak & berpindah dinding di atas pit dengan coyote grace ala Celeste).
   - `glideWallBoostSpeed = 4.5`, `glideWallBoostCap = 24.0`, `glideArrowChainStep = 2.0`, `glideArrowChainMaxBonus = 6.0`.
   - `growWallStrengthTolerance = 0.3` (`mass - strength > 0.3` -> wall berhenti; `|diff| <= 0.3` -> wall lambat `0.35x`; `mass - strength < -0.3` -> wall mendorong Grow).
 - **Penalti Waktu Run 2:** `ghostTouchPenalty = 3.0s`, `pitPenalty = 2.0s`, `spikePenalty = 2.0s`, `tripwirePenalty = 2.0s`, `run2RewindPenalty = 3.0s` (rewind Run 1 gratis & memotong rekaman `RouteRecorder.truncateToTick`).
@@ -215,7 +215,7 @@ pm_uas - Copy/
 | Pip | Efek | Speed | Friction | Radius | Massa | Perilaku Khas |
 |---:|---|---:|---:|---:|---:|---|
 | 0 | `Normal` (`none`) | 3 (`10.0`) | 3 (`3.5`) | `0.275` | `1.0` | Profil standar Run 1 & Ghost |
-| 1 | `Sticky` | 2 (`7.5`) | 5 (`14.0`) | `0.275` | `1.0` | Menempel pada moving wall `attachable`, kebal pit saat menempel, abaikan arrow |
+| 1 | `Sticky` | 2 (`2.5`*) | 5 (`14.0`) | `0.275` | `1.0` | Menempel pada semua dinding (moving wall `attachable` termasuk saat pause, dinding statis, pintu) dalam grab margin `0.16`, tetap bisa bergerak di dinding + `9`-tick Celeste coyote grace, kebal pit saat menempel/coyote, abaikan arrow |
 | 2 | `Shrink` | 4 (`11.5`) | 2 (`1.8`) | `0.1375` | `0.4` | Lewat celah `0.4` sel, kebal semua tripwire, tidak menekan plate `minWeight >= 1.0` |
 | 3 | `Glide` | 5 (`13.5`) | 1 (`0.45`) | `0.275` | `1.0` | Momentum persisten, boost kontak moving wall, chaining akselerasi arrow tanpa potong batas dasar |
 | 4 | `Grow` | 1 (`5.0`) | 4 (`6.5`) | `0.426` | `2.5` | Menekan heavy plate `>=2.0`, lawan strength moving wall, aman di pit `min(w,h)==1.0` |

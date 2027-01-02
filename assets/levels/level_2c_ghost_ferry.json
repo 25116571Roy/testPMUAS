@@ -8,40 +8,61 @@
   "grid": [
     "#############",
     "#S..........#",
-    "#...........#",
-    "##.########.#",
-    "#...........#",
+    "#...#######.#",
     "#.........#.#",
     "#.........#.#",
     "#.........#.#",
-    "########..#.#",
-    "#########.#.#",
-    "########.E..#",
+    "#........##.#",
+    "#.........#.#",
+    "#.........#.#",
+    "#.........#.#",
+    "#........E..#",
     "#############"
   ],
   "objects": [
     {
       "type": "plate",
       "id": "P1",
-      "x": 3.0,
-      "y": 1.0,
+      "x": 3,
+      "y": 1,
       "w": 1.2,
       "h": 1.2,
       "props": {
-        "minWeight": 1.0,
-        "requiredDwell": 2.0,
+        "minWeight": 1,
+        "requiredDwell": 2,
         "activationDelay": 1.5,
-        "durationMode": "permanent",
+        "targets": [
+          "pit_5"
+        ],
+        "durationMode": "timed",
+        "effectDuration": 10,
         "label": "P1"
+      }
+    },
+    {
+      "type": "plate",
+      "id": "P2",
+      "x": 9,
+      "y": 3,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "minWeight": 1,
+        "requiredDwell": 0,
+        "targets": [
+          "MW3"
+        ],
+        "durationMode": "whileHeld",
+        "label": "P2"
       }
     },
     {
       "type": "door",
       "id": "D_R1",
-      "x": 11.0,
-      "y": 3.0,
-      "w": 1.0,
-      "h": 1.0,
+      "x": 5,
+      "y": 1,
+      "w": 1,
+      "h": 1,
       "props": {
         "plates": [],
         "logic": "and",
@@ -51,42 +72,123 @@
     },
     {
       "type": "pit",
-      "id": "pit_main",
-      "x": 3.0,
-      "y": 5.0,
-      "w": 5.0,
-      "h": 2.0
+      "id": "pit_1",
+      "x": 3,
+      "y": 4,
+      "w": 6,
+      "h": 6
+    },
+    {
+      "type": "pit",
+      "id": "pit_2",
+      "x": 4,
+      "y": 3,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "type": "pit",
+      "id": "pit_3",
+      "x": 2,
+      "y": 5,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "type": "pit",
+      "id": "pit_4",
+      "x": 1,
+      "y": 5,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "type": "pit",
+      "id": "pit_5",
+      "x": 8,
+      "y": 3,
+      "w": 1,
+      "h": 1
     },
     {
       "type": "mwall",
-      "id": "MW_BRIDGE",
-      "x": 1.5,
-      "y": 5.5,
-      "w": 1.4,
-      "h": 1.0,
+      "id": "MW1",
+      "x": 7,
+      "y": 4,
+      "w": 1,
+      "h": 1,
       "props": {
-        "toX": 8.4,
-        "toY": 5.5,
-        "speed": 2.4,
-        "pause": 0.7,
+        "toX": 3,
+        "toY": 4,
+        "speed": 2,
+        "pause": 0.5,
         "strength": 1.5,
+        "waypoints": [
+          {
+            "x": 3,
+            "y": 4,
+            "speed": 2,
+            "pause": 2,
+            "strength": 1.5
+          }
+        ],
         "attachable": true,
         "phase": false,
-        "bouncy": false
+        "bouncy": true
       }
     },
     {
-      "type": "door",
-      "id": "D1",
-      "x": 9.0,
-      "y": 9.0,
-      "w": 1.0,
-      "h": 1.0,
+      "type": "mwall",
+      "id": "MW2",
+      "x": 8,
+      "y": 4,
+      "w": 1,
+      "h": 1,
       "props": {
-        "plates": ["P1"],
-        "logic": "and",
+        "toX": 8,
+        "toY": 8,
+        "speed": 2,
+        "pause": 0.5,
+        "strength": 1.5,
+        "waypoints": [
+          {
+            "x": 8,
+            "y": 8,
+            "speed": 2,
+            "pause": 2,
+            "strength": 1.5
+          }
+        ],
+        "attachable": true,
         "phase": false,
-        "openInRun1": true
+        "bouncy": true
+      }
+    },
+    {
+      "type": "mwall",
+      "id": "MW3",
+      "x": 7,
+      "y": 8,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "toX": 3,
+        "toY": 8,
+        "speed": 2,
+        "pause": 0.5,
+        "strength": 1.5,
+        "waypoints": [
+          {
+            "x": 3,
+            "y": 8,
+            "speed": 2,
+            "pause": 2,
+            "strength": 1.5
+          }
+        ],
+        "attachable": true,
+        "phase": false,
+        "bouncy": true
       }
     }
   ],

@@ -18,8 +18,9 @@ class PressurePlateState {
 
   bool get isOccupied => pressedByPlayer || pressedByGhost;
 
-  /// Whether this plate's output signal is currently active (after delay or permanent latch).
-  bool get isPressed => isActivated || isLatched;
+  /// Whether this plate's output signal is currently active (held, timed, or permanent latch).
+  bool get isPressed =>
+      isActivated || isLatched || timedEffectRemainingSeconds > 0.0;
 
   bool get hasSufficientRecordedDwell =>
       def.requiredDwellSeconds <= 0 ||

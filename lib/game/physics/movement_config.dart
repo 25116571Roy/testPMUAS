@@ -85,7 +85,10 @@ class MovementConfig {
     this.bounceTechBonusSpeed = 3.5,
     // -------------------------------------------------------------------
     this.stickyDetachInputThreshold = 0.55,
-    this.stickyDetachCooldownTicks = 18,
+    this.stickyDetachAwayDotThreshold = 0.35,
+    this.stickyDetachCooldownTicks = 8,
+    this.stickyGrabMargin = 0.16,
+    this.stickyWallCoyoteTicks = 9,
     this.glideWallBoostSpeed = 4.5,
     this.glideWallBoostCap = 24.0,
     this.glideArrowChainStep = 2.0,
@@ -134,9 +137,12 @@ class MovementConfig {
   final double bounceTechSteerBlend;
   final double bounceTechBonusSpeed;
 
-  /// Sticky detachment pull-away input threshold & re-attach cooldown.
+  /// Sticky detachment pull-away thresholds, extra grab margin (~6-8px), & Celeste coyote grace.
   final double stickyDetachInputThreshold;
+  final double stickyDetachAwayDotThreshold;
   final int stickyDetachCooldownTicks;
+  final double stickyGrabMargin;
+  final int stickyWallCoyoteTicks;
 
   /// Glide moving-wall boost & consecutive arrow-chain tuning.
   final double glideWallBoostSpeed;

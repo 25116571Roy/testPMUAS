@@ -1,147 +1,303 @@
 {
   "id": "level_3b_keep_rolling",
   "order": 7,
-  "name": "Chamber 3B: Beat the Laser",
+  "name": "Chamber 3B: Power Swapping",
   "subtitle": "Glide (#3) arrow chaining + coasting through timed Door D1",
   "startingBallType": "none",
-  "dicePlacementPoolSize": 2,
+  "dicePlacementPoolSize": 3,
   "grid": [
-    "###################",
+    "####.##############",
     "#S................#",
-    "###########.#######",
+    "####.######.####..#",
     "#.................#",
     "#.................#",
     "#.#################",
     "#.................#",
-    "#################.#",
-    "#.................#",
-    "#########.#########",
-    "#.................#",
-    "#................E#",
+    "#................E.",
     "###################"
   ],
   "objects": [
     {
       "type": "plate",
-      "id": "P1",
-      "x": 3.0,
-      "y": 1.0,
-      "w": 1.0,
-      "h": 1.0,
+      "id": "P2",
+      "x": 16,
+      "y": 1,
+      "w": 1,
+      "h": 1,
       "props": {
-        "minWeight": 1.0,
-        "requiredDwell": 1.5,
-        "activationDelay": 1.5,
-        "durationMode": "permanent",
-        "label": "P1"
+        "minWeight": 1,
+        "requiredDwell": 0,
+        "label": "P2"
       }
+    },
+    {
+      "type": "plate",
+      "id": "P3",
+      "x": 1,
+      "y": 3,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "minWeight": 1,
+        "requiredDwell": 0,
+        "targets": [
+          "A1"
+        ],
+        "durationMode": "semiPermanent",
+        "targetAction": "rotateArrow",
+        "arrowRotationDelta": 90,
+        "label": "P3"
+      }
+    },
+    {
+      "type": "door",
+      "id": "D1",
+      "x": 14,
+      "y": 6,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "plates": [
+          "P1"
+        ],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": true,
+        "runMode": "run2Only"
+      }
+    },
+    {
+      "type": "door",
+      "id": "D2",
+      "x": 4,
+      "y": 0,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "plates": [
+          "P2"
+        ],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": false
+      }
+    },
+    {
+      "type": "pit",
+      "id": "pit_1",
+      "x": 17,
+      "y": 1,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "type": "pit",
+      "id": "pit_2",
+      "x": 17,
+      "y": 2,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "type": "pit",
+      "id": "pit_3",
+      "x": 16,
+      "y": 3,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "type": "pit",
+      "id": "pit_4",
+      "x": 17,
+      "y": 3,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "type": "pit",
+      "id": "pit_5",
+      "x": 16,
+      "y": 2,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "type": "pit",
+      "id": "pit_6",
+      "x": 7,
+      "y": 4,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "type": "pit",
+      "id": "pit_7",
+      "x": 4,
+      "y": 3,
+      "w": 1,
+      "h": 1
     },
     {
       "type": "mwall",
       "id": "MW_BOOST",
-      "x": 5.0,
-      "y": 3.0,
+      "x": 5,
+      "y": 3,
       "w": 1.2,
-      "h": 1.0,
+      "h": 1,
       "props": {
-        "toX": 9.0,
-        "toY": 3.0,
+        "toX": 9,
+        "toY": 3,
         "speed": 3.2,
         "pause": 0.3,
         "strength": 1.5,
+        "waypoints": [
+          {
+            "x": 9,
+            "y": 3,
+            "speed": 3.2,
+            "pause": 1.5,
+            "strength": 1.5
+          }
+        ],
         "attachable": true,
         "phase": false,
         "bouncy": false
       }
     },
     {
-      "type": "tripwire",
-      "id": "TW_door",
-      "x": 3.5,
-      "y": 6.0,
-      "w": 0.25,
-      "h": 1.0,
+      "type": "mwall",
+      "id": "MW1",
+      "x": 16,
+      "y": 2,
+      "w": 1,
+      "h": 1,
       "props": {
-        "action": "door",
-        "target": "D1",
-        "duration": 1.12,
-        "lowSensor": false
+        "toX": 16,
+        "toY": 5,
+        "speed": 2,
+        "pause": 0.5,
+        "strength": 1.5,
+        "waypoints": [
+          {
+            "x": 16,
+            "y": 5,
+            "speed": 2,
+            "pause": 0.5,
+            "strength": 1.5
+          }
+        ],
+        "attachable": true,
+        "phase": false,
+        "bouncy": true
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "A5",
+      "x": 13,
+      "y": 1,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "dir": "right",
+        "force": 30
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "A6",
+      "x": 10,
+      "y": 4,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "dir": "left",
+        "force": 30
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "A7",
+      "x": 14,
+      "y": 3,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "dir": "left",
+        "force": 30
       }
     },
     {
       "type": "arrow",
       "id": "A1",
-      "x": 4.0,
-      "y": 6.0,
-      "w": 2.0,
-      "h": 1.0,
+      "x": 14,
+      "y": 7,
+      "w": 1,
+      "h": 1,
       "props": {
-        "dir": "right",
-        "force": 34.0
+        "dir": "left",
+        "force": 30
       }
     },
     {
       "type": "arrow",
       "id": "A2",
-      "x": 6.0,
-      "y": 6.0,
-      "w": 2.0,
-      "h": 1.0,
+      "x": 5,
+      "y": 7,
+      "w": 7,
+      "h": 1,
       "props": {
         "dir": "right",
-        "force": 34.0
+        "force": 30
       }
     },
     {
       "type": "arrow",
       "id": "A3",
-      "x": 8.0,
-      "y": 6.0,
-      "w": 2.0,
-      "h": 1.0,
+      "x": 1,
+      "y": 5,
+      "w": 1,
+      "h": 1,
       "props": {
         "dir": "right",
-        "force": 34.0
+        "force": 30
       }
     },
     {
       "type": "arrow",
       "id": "A4",
-      "x": 10.0,
-      "y": 6.0,
-      "w": 2.0,
-      "h": 1.0,
+      "x": 1,
+      "y": 7,
+      "w": 1,
+      "h": 1,
       "props": {
         "dir": "right",
-        "force": 34.0
+        "force": 30
       }
     },
     {
-      "type": "door",
-      "id": "D1",
-      "x": 16.0,
-      "y": 6.0,
-      "w": 1.0,
-      "h": 1.0,
+      "type": "dice",
+      "id": "DICE1",
+      "x": 5,
+      "y": 1,
+      "w": 1,
+      "h": 1,
       "props": {
-        "plates": [],
-        "logic": "and",
-        "phase": false,
-        "openInRun1": true
+        "effect": "glide",
+        "face": 3
       }
     },
     {
-      "type": "door",
-      "id": "D_GHOST",
-      "x": 9.0,
-      "y": 9.0,
-      "w": 1.0,
-      "h": 1.0,
+      "type": "dice",
+      "id": "DICE2",
+      "x": 15,
+      "y": 1,
+      "w": 1,
+      "h": 1,
       "props": {
-        "plates": ["P1"],
-        "logic": "and",
-        "phase": false,
-        "openInRun1": true
+        "effect": "sticky",
+        "face": 1
       }
     }
   ],

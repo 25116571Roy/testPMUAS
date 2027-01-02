@@ -12,7 +12,7 @@
     "#...........#",
     "#...........#",
     "##.########.#",
-    "#..########.#",
+    "#..#######..#",
     "#.........#.#",
     "#.........#.#",
     "########..#.#",
@@ -22,30 +22,41 @@
   ],
   "objects": [
     {
-      "type": "mwall",
-      "id": "MW_SAFE",
-      "x": 3.0,
-      "y": 3.0,
-      "w": 1.2,
-      "h": 1.0,
+      "type": "plate",
+      "id": "P1",
+      "x": 5,
+      "y": 1,
+      "w": 1,
+      "h": 1,
       "props": {
-        "toX": 7.0,
-        "toY": 3.0,
-        "speed": 2.2,
-        "pause": 0.6,
-        "strength": 1.5,
-        "attachable": true,
-        "phase": false,
-        "bouncy": false
+        "minWeight": 1,
+        "requiredDwell": 0,
+        "effectDuration": 2,
+        "refreshOnStay": false,
+        "label": "P1"
+      }
+    },
+    {
+      "type": "plate",
+      "id": "P2",
+      "x": 10,
+      "y": 6,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "minWeight": 1,
+        "requiredDwell": 0,
+        "effectDuration": 3,
+        "label": "P2"
       }
     },
     {
       "type": "door",
       "id": "D_R1",
-      "x": 11.0,
-      "y": 5.0,
-      "w": 1.0,
-      "h": 1.0,
+      "x": 11,
+      "y": 5,
+      "w": 1,
+      "h": 1,
       "props": {
         "plates": [],
         "logic": "and",
@@ -54,12 +65,56 @@
       }
     },
     {
+      "type": "door",
+      "id": "D1",
+      "x": 2,
+      "y": 5,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "plates": [
+          "P1",
+          "P2"
+        ],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": false
+      }
+    },
+    {
       "type": "pit",
       "id": "pit_main",
-      "x": 3.0,
-      "y": 7.0,
-      "w": 5.0,
-      "h": 2.0
+      "x": 3,
+      "y": 7,
+      "w": 5,
+      "h": 2
+    },
+    {
+      "type": "mwall",
+      "id": "MW_SAFE",
+      "x": 3,
+      "y": 1,
+      "w": 1.2,
+      "h": 1,
+      "props": {
+        "toX": 3,
+        "toY": 4,
+        "speed": 2.2,
+        "pause": 0.6,
+        "strength": 1.5,
+        "waypoints": [
+          {
+            "x": 3,
+            "y": 4,
+            "speed": 2.2,
+            "pause": 0.6,
+            "strength": 1.5
+          }
+        ],
+        "attachable": true,
+        "phase": false,
+        "bouncy": false
+      }
     },
     {
       "type": "mwall",
@@ -67,7 +122,7 @@
       "x": 1.5,
       "y": 7.8,
       "w": 1.4,
-      "h": 1.0,
+      "h": 1,
       "props": {
         "toX": 8.4,
         "toY": 7.8,

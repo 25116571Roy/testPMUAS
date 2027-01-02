@@ -4,69 +4,161 @@
   "name": "Chamber 5A: Mousehole & Laser",
   "subtitle": "Shrink (#2) squeezes 0.4-cell cracks & passes tripwires safely",
   "startingBallType": "none",
-  "dicePlacementPoolSize": 2,
+  "dicePlacementPoolSize": 3,
   "grid": [
     "############",
     "#S.........#",
     "#..........#",
     "#.########.#",
-    "#....#...#.#",
+    "#..#.....#.#",
     "#........#.#",
-    "#....#...#.#",
-    "#....#...#.#",
+    "#..#.....#.#",
+    "#..#.....#.#",
     "########.#.#",
-    "#.........E#",
+    "#E.........#",
     "############"
   ],
   "objects": [
     {
+      "type": "plate",
+      "id": "P1",
+      "x": 5,
+      "y": 5,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "minWeight": 1,
+        "requiredDwell": 0,
+        "label": "P1"
+      }
+    },
+    {
+      "type": "plate",
+      "id": "P2",
+      "x": 8,
+      "y": 8,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "minWeight": 1,
+        "requiredDwell": 0,
+        "label": "P2"
+      }
+    },
+    {
       "type": "wall",
-      "id": "narrow_divider",
-      "x": 5.0,
-      "y": 5.4,
-      "w": 1.0,
-      "h": 0.6,
+      "id": "W1",
+      "x": 3,
+      "y": 5.5,
+      "w": 1,
+      "h": 0.5,
       "props": {
         "phase": false,
         "bouncy": false
       }
     },
     {
-      "type": "tripwire",
-      "id": "TW_1",
-      "x": 7.0,
-      "y": 4.0,
-      "w": 0.25,
-      "h": 4.0,
-      "props": {
-        "action": "reset",
-        "lowSensor": true
-      }
-    },
-    {
-      "type": "tripwire",
-      "id": "TW_2",
-      "x": 8.2,
-      "y": 4.0,
-      "w": 0.25,
-      "h": 4.0,
-      "props": {
-        "action": "reset",
-        "lowSensor": true
-      }
-    },
-    {
       "type": "door",
       "id": "D_R1",
-      "x": 10.0,
-      "y": 3.0,
-      "w": 1.0,
-      "h": 1.0,
+      "x": 10,
+      "y": 3,
+      "w": 1,
+      "h": 1,
       "props": {
         "plates": [],
         "logic": "and",
         "phase": false,
         "openInRun1": true
+      }
+    },
+    {
+      "type": "door",
+      "id": "D1",
+      "x": 1,
+      "y": 9,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "plates": [
+          "P2",
+          "P1"
+        ],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": false,
+        "runMode": "run2Only"
+      }
+    },
+    {
+      "type": "tripwire",
+      "id": "TW2",
+      "x": 4.375,
+      "y": 4,
+      "w": 0.25,
+      "h": 4,
+      "props": {
+        "action": "reset",
+        "lowSensor": false
+      }
+    },
+    {
+      "type": "tripwire",
+      "id": "TW1",
+      "x": 7,
+      "y": 4,
+      "w": 0.25,
+      "h": 3,
+      "props": {
+        "action": "reset",
+        "lowSensor": false
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "A1",
+      "x": 4,
+      "y": 1,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "dir": "right",
+        "force": 30
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "A2",
+      "x": 10,
+      "y": 5,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "dir": "down",
+        "force": 30
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "A3",
+      "x": 4,
+      "y": 9,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "dir": "left",
+        "force": 30
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "A4",
+      "x": 10,
+      "y": 9,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "dir": "left",
+        "force": 30
       }
     }
   ],

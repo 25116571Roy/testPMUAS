@@ -6,132 +6,197 @@
   "startingBallType": "none",
   "dicePlacementPoolSize": 2,
   "grid": [
-    "##################",
-    "#S...............#",
-    "#................#",
-    "#.##############.#",
-    "#..............#.#",
-    "#..............#.#",
-    "#..............#.#",
-    "#........#..####.#",
-    "#........#..####.#",
-    "#...............E#",
-    "##################"
+    "##########",
+    "#S.......#",
+    "#........#",
+    "#........#",
+    "#........#",
+    "#........#",
+    "#........#",
+    "#........#",
+    "#........#",
+    "#.......E#",
+    "##########"
   ],
   "objects": [
     {
       "type": "plate",
       "id": "P_ROT",
-      "x": 4.0,
-      "y": 1.0,
+      "x": 2,
+      "y": 1,
       "w": 1.2,
       "h": 1.2,
       "props": {
-        "minWeight": 1.0,
+        "minWeight": 1,
         "requiredDwell": 0.5,
-        "durationMode": "semiPermanent",
+        "targets": [
+          "A_TURN"
+        ],
+        "durationMode": "timed",
         "targetAction": "rotateArrow",
-        "arrowRotationDelta": 90.0,
-        "targets": ["A_TURN"],
+        "arrowRotationDelta": 90,
+        "effectDuration": 10,
         "label": "ROT"
       }
     },
     {
-      "type": "door",
-      "id": "D_R1",
-      "x": 16.0,
-      "y": 3.0,
-      "w": 1.0,
-      "h": 1.0,
+      "type": "plate",
+      "id": "P1",
+      "x": 8,
+      "y": 1,
+      "w": 1,
+      "h": 1,
       "props": {
-        "plates": [],
+        "minWeight": 1,
+        "requiredDwell": 0,
+        "label": "P1",
+        "runMode": "run2Only"
+      }
+    },
+    {
+      "type": "plate",
+      "id": "P2",
+      "x": 1,
+      "y": 9,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "minWeight": 1,
+        "requiredDwell": 0,
+        "label": "P2",
+        "runMode": "run2Only"
+      }
+    },
+    {
+      "type": "door",
+      "id": "D1",
+      "x": 8,
+      "y": 9,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "plates": [
+          "P_ROT",
+          "P2",
+          "P1"
+        ],
         "logic": "and",
         "phase": false,
-        "openInRun1": true
+        "openInRun1": false,
+        "runMode": "run2Only"
       }
     },
     {
       "type": "arrow",
       "id": "A1",
-      "x": 3.0,
-      "y": 5.0,
-      "w": 2.0,
-      "h": 1.0,
+      "x": 4,
+      "y": 1,
+      "w": 1,
+      "h": 1,
       "props": {
         "dir": "right",
-        "force": 24.0
+        "force": 30
       }
     },
     {
       "type": "arrow",
       "id": "A2",
-      "x": 5.0,
-      "y": 5.0,
-      "w": 2.0,
-      "h": 1.0,
+      "x": 4,
+      "y": 1,
+      "w": 1,
+      "h": 1,
       "props": {
         "dir": "right",
-        "force": 24.0
+        "force": 30,
+        "runMode": "run2Only"
       }
     },
     {
       "type": "arrow",
       "id": "A3",
-      "x": 7.0,
-      "y": 5.0,
-      "w": 2.0,
-      "h": 1.0,
+      "x": 2,
+      "y": 4,
+      "w": 7,
+      "h": 1,
       "props": {
-        "dir": "right",
-        "force": 24.0
+        "dir": "up",
+        "force": 30,
+        "runMode": "run2Only"
       }
     },
     {
       "type": "arrow",
-      "id": "A_TURN",
-      "x": 9.0,
-      "y": 5.0,
-      "w": 3.0,
-      "h": 1.5,
+      "id": "A4",
+      "x": 1,
+      "y": 4,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "dir": "down",
+        "force": 30,
+        "runMode": "run2Only"
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "A5",
+      "x": 1,
+      "y": 8,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "dir": "up",
+        "force": 30
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "A6",
+      "x": 2,
+      "y": 9,
+      "w": 1,
+      "h": 1,
       "props": {
         "dir": "right",
-        "force": 55.0
+        "force": 30
       }
     },
     {
-      "type": "pit",
-      "id": "pit_dead_end",
-      "x": 12.5,
-      "y": 4.0,
-      "w": 2.0,
-      "h": 2.5
-    },
-    {
-      "type": "tripwire",
-      "id": "TW_exit",
-      "x": 10.0,
-      "y": 6.7,
-      "w": 2.0,
-      "h": 0.25,
+      "type": "arrow",
+      "id": "A7",
+      "x": 4,
+      "y": 3,
+      "w": 1,
+      "h": 1,
       "props": {
-        "action": "door",
-        "target": "D_EXIT",
-        "duration": 1.5,
-        "lowSensor": false
+        "dir": "right",
+        "force": 30,
+        "runMode": "run2Only"
       }
     },
     {
-      "type": "door",
-      "id": "D_EXIT",
-      "x": 10.0,
-      "y": 8.0,
-      "w": 2.0,
-      "h": 1.0,
+      "type": "arrow",
+      "id": "A8",
+      "x": 7,
+      "y": 2,
+      "w": 1,
+      "h": 1,
       "props": {
-        "plates": [],
-        "logic": "and",
-        "phase": false,
-        "openInRun1": true
+        "dir": "right",
+        "force": 30,
+        "runMode": "run2Only"
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "A9",
+      "x": 3,
+      "y": 5,
+      "w": 6,
+      "h": 3,
+      "props": {
+        "dir": "right",
+        "force": 30
       }
     }
   ],

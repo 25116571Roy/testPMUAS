@@ -4,62 +4,110 @@
   "name": "Chamber 4A: Heavyweight",
   "subtitle": "Grow (#4) stops weak moving walls & presses heavy plates (no pits)",
   "startingBallType": "none",
-  "dicePlacementPoolSize": 2,
+  "dicePlacementPoolSize": 4,
   "grid": [
     "#############",
     "#S..........#",
     "#...........#",
     "#...........#",
-    "###########.#",
+    "#.#########.#",
     "#...........#",
     "#..........E#",
     "#############"
   ],
   "objects": [
     {
-      "type": "mwall",
-      "id": "MW_WEAK",
-      "x": 4.0,
-      "y": 1.5,
-      "w": 1.0,
-      "h": 1.2,
-      "props": {
-        "toX": 6.5,
-        "toY": 1.5,
-        "speed": 2.2,
-        "pause": 0.4,
-        "strength": 1.0,
-        "attachable": true,
-        "phase": false,
-        "bouncy": false
-      }
-    },
-    {
       "type": "plate",
       "id": "P_HVY",
-      "x": 9.0,
+      "x": 9,
       "y": 1.5,
       "w": 1.4,
       "h": 1.4,
       "props": {
-        "minWeight": 2.0,
-        "requiredDwell": 0.0,
-        "durationMode": "permanent",
+        "minWeight": 2,
+        "requiredDwell": 0,
         "label": "HVY"
       }
     },
     {
       "type": "door",
       "id": "D1",
-      "x": 11.0,
-      "y": 4.0,
-      "w": 1.0,
-      "h": 1.0,
+      "x": 11,
+      "y": 4,
+      "w": 1,
+      "h": 1,
       "props": {
-        "plates": ["P_HVY"],
+        "plates": [],
         "logic": "and",
         "phase": false,
-        "openInRun1": true
+        "openInRun1": true,
+        "runMode": "run2Only"
+      }
+    },
+    {
+      "type": "door",
+      "id": "D2",
+      "x": 1,
+      "y": 4,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "plates": [
+          "P_HVY"
+        ],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": false
+      }
+    },
+    {
+      "type": "pit",
+      "id": "pit_1",
+      "x": 5,
+      "y": 5,
+      "w": 1,
+      "h": 2
+    },
+    {
+      "type": "mwall",
+      "id": "MW_WEAK",
+      "x": 1,
+      "y": 2,
+      "w": 1,
+      "h": 1.2,
+      "props": {
+        "toX": 9,
+        "toY": 2,
+        "speed": 100,
+        "pause": 0,
+        "strength": 1,
+        "waypoints": [
+          {
+            "x": 9,
+            "y": 2,
+            "speed": 100,
+            "pause": 0,
+            "strength": 1
+          },
+          {
+            "x": 9,
+            "y": 3,
+            "speed": 100,
+            "pause": 0,
+            "strength": 1
+          },
+          {
+            "x": 1,
+            "y": 3,
+            "speed": 100,
+            "pause": 0,
+            "strength": 1
+          }
+        ],
+        "loopMode": "loop",
+        "attachable": true,
+        "phase": false,
+        "bouncy": false
       }
     }
   ],

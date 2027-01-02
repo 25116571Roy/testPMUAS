@@ -4,7 +4,7 @@
   "name": "Chamber 01: First Loop",
   "subtitle": "Two-run recording, ghost plate and door basics",
   "startingBallType": "none",
-  "dicePlacementPoolSize": 2,
+  "dicePlacementPoolSize": 0,
   "grid": [
     "###########",
     "#S........#",

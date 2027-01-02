@@ -538,6 +538,7 @@ class GameController extends ChangeNotifier {
       bounceCooldownTicks: ball.bounceCooldownTicks,
       attachedWallId: ball.attachedWallId,
       attachCooldownTicks: ball.attachCooldownTicks,
+      stickyCoyoteTicks: ball.stickyCoyoteTicks,
       lastArrowId: ball.lastArrowId,
       arrowChainCount: ball.arrowChainCount,
       consumedPlacedDiceIds: Set<String>.from(_consumedPlacedDiceIds),
@@ -673,7 +674,9 @@ class GameController extends ChangeNotifier {
     ball.bounceBoostTicks = cp.bounceBoostTicks;
     ball.bounceCooldownTicks = cp.bounceCooldownTicks;
     ball.attachedWallId = cp.attachedWallId;
+    ball.lastDetachedWallId = null;
     ball.attachCooldownTicks = cp.attachCooldownTicks;
+    ball.stickyCoyoteTicks = cp.stickyCoyoteTicks;
     ball.lastArrowId = cp.lastArrowId;
     ball.arrowChainCount = cp.arrowChainCount;
 
@@ -759,6 +762,12 @@ class GameController extends ChangeNotifier {
     // Decrement tick-based temporary states cleanly at fixed 60 Hz.
     if (ball.attachCooldownTicks > 0) {
       ball.attachCooldownTicks--;
+      if (ball.attachCooldownTicks == 0) {
+        ball.lastDetachedWallId = null;
+      }
+    }
+    if (ball.stickyCoyoteTicks > 0) {
+      ball.stickyCoyoteTicks--;
     }
     if (ball.glideWallBoostCooldownTicks > 0) {
       ball.glideWallBoostCooldownTicks--;
@@ -863,60 +872,19 @@ class GameController extends ChangeNotifier {
       }
     }
 
-    // Sticky attachment riding & pull-away/endpoint detachment.
+    // Sticky carry: ride attached moving wall even when paused/stopped, while keeping full player movement.
     if (params.canAttachMovingWall && ball.attachedWallId != null) {
       final mw = movingWallStates[ball.attachedWallId];
-      if (mw == null || mw.isPausedAtEndpoint || mw.isStoppedByPlate) {
-        ball.attachedWallId = null;
-        ball.attachCooldownTicks = config.stickyDetachCooldownTicks;
-      } else {
-        var shouldDetach = false;
-        if (inp.magnitude >= config.stickyDetachInputThreshold) {
-          final wx = ball.x - mw.currentRect.centerX;
-          final wy = ball.y - mw.currentRect.centerY;
-          final wLen = math.sqrt(wx * wx + wy * wy);
-          if (wLen > 1e-6) {
-            final nx = wx / wLen;
-            final ny = wy / wLen;
-            final dot = (inp.dx / inp.magnitude) * nx +
-                (inp.dy / inp.magnitude) * ny;
-            // Detach when pulling away or sliding perpendicularly, but stay attached
-            // while actively pressing into the wall.
-            if (dot > -0.2) {
-              shouldDetach = true;
-            }
-          }
-        }
-
-        if (shouldDetach) {
-          ball.attachedWallId = null;
-          ball.attachCooldownTicks = config.stickyDetachCooldownTicks;
-          ball.vx = inp.dx * params.maxSpeed * 0.65;
-          ball.vy = inp.dy * params.maxSpeed * 0.65;
-        } else {
-          ball.x += mw.lastDx;
-          ball.y += mw.lastDy;
+      if (mw != null && isObjectActiveInCurrentPhase(mw.def.runAvailability)) {
+        ball.x += mw.lastDx;
+        ball.y += mw.lastDy;
+        if (inp.isZero) {
           ball.vx = 0.0;
           ball.vy = 0.0;
-          final solidsWithoutParent =
-              _buildActiveSolids(excludeWallId: mw.def.id);
-          final rideCol =
-              CollisionSystem.resolve(ball, solidsWithoutParent, params);
-          if (rideCol.hitCount > 0) {
-            final allSolids = _buildActiveSolids();
-            CollisionSystem.resolve(ball, allSolids, params);
-            if (CollisionSystem.detectCrush(ball, allSolids, params)) {
-              _crushedThisTick = true;
-              return false;
-            }
-          }
-          // Detach if static geometry forced the ball away from the wall.
-          if (!mw.currentRect.overlapsCircle(ball.x, ball.y, ball.radius + 0.14)) {
-            ball.attachedWallId = null;
-            ball.attachCooldownTicks = config.stickyDetachCooldownTicks;
-          }
-          return false;
         }
+      } else if (inp.isZero) {
+        ball.vx = 0.0;
+        ball.vy = 0.0;
       }
     }
 
@@ -1059,19 +1027,6 @@ class GameController extends ChangeNotifier {
 
     for (final mwHit in col.movingWallHits) {
       touchedMovingWallIds.add(mwHit.wallId);
-      final mwState = movingWallStates[mwHit.wallId];
-      if (mwState == null) continue;
-
-      if (params.canAttachMovingWall &&
-          mwHit.attachable &&
-          ball.attachCooldownTicks == 0 &&
-          !mwState.isPausedAtEndpoint &&
-          !mwState.isStoppedByPlate) {
-        ball.attachedWallId = mwHit.wallId;
-        ball.vx = 0.0;
-        ball.vy = 0.0;
-        break;
-      }
 
       if (params.receivesMovingWallBoost &&
           ball.glideWallBoostCooldownTicks == 0) {
@@ -1087,7 +1042,60 @@ class GameController extends ChangeNotifier {
         ball.glideWallBoostCooldownTicks = 12;
       }
     }
+
+    if (params.canAttachMovingWall) {
+      _updateStickyWallCling(solids, inp, touchedMovingWallIds);
+    }
     return triggeredBounce;
+  }
+
+  /// Clings Sticky to any solid wall (moving wall, static wall, or door) within
+  /// `ball.radius + stickyGrabMargin` (~6-8px grace) and refreshes Celeste coyote ticks.
+  void _updateStickyWallCling(
+    List<SolidRect> solids,
+    InputVector inp,
+    Set<String> touchedMovingWallIds,
+  ) {
+    final reach = ball.radius + config.stickyGrabMargin;
+    final reachSq = reach * reach;
+
+    SolidRect? best;
+    var bestScore = double.infinity;
+
+    for (final s in solids) {
+      if (s.kind == SolidKind.movingWall && !s.attachable) continue;
+
+      final cx = ball.x.clamp(s.rect.x, s.rect.right);
+      final cy = ball.y.clamp(s.rect.y, s.rect.bottom);
+      final ox = ball.x - cx;
+      final oy = ball.y - cy;
+      final distSq = ox * ox + oy * oy;
+      if (distSq > reachSq) continue;
+
+      // Favor closest surface; slightly prioritize moving walls and current wall on ties.
+      var score = distSq;
+      if (s.kind == SolidKind.movingWall) score -= 0.002;
+      if (s.id == ball.attachedWallId) score -= 0.001;
+
+      if (score < bestScore) {
+        bestScore = score;
+        best = s;
+      }
+    }
+
+    if (best != null) {
+      if (ball.attachedWallId != best.id && inp.isZero) {
+        ball.vx = 0.0;
+        ball.vy = 0.0;
+      }
+      ball.attachedWallId = best.id;
+      ball.stickyCoyoteTicks = config.stickyWallCoyoteTicks;
+      if (best.kind == SolidKind.movingWall) {
+        touchedMovingWallIds.add(best.id);
+      }
+    } else if (ball.attachedWallId != null) {
+      ball.attachedWallId = null;
+    }
   }
 
   void _updateGrowWallResistance(Set<String> touchedMovingWallIds) {
@@ -1199,12 +1207,6 @@ class GameController extends ChangeNotifier {
         _triggerHighlightRemainingSeconds.remove(k);
       }
     }
-    for (final state in plateStates.values) {
-      if (state.timedEffectRemainingSeconds > 0.0) {
-        state.timedEffectRemainingSeconds =
-            math.max(0.0, state.timedEffectRemainingSeconds - dt);
-      }
-    }
   }
 
   void _updatePlates({required bool recordEvents}) {
@@ -1264,14 +1266,15 @@ class GameController extends ChangeNotifier {
       if (plate.durationMode == PlateDurationMode.timed &&
           plate.effectDurationSeconds > 0.0) {
         if (state.isActivated) {
-          if (plate.refreshWhileOccupied || !wasActivated) {
-            state.timedEffectRemainingSeconds = math.max(
-              state.timedEffectRemainingSeconds,
-              plate.effectDurationSeconds,
-            );
-          }
+          // Keep full duration while touching/activating the plate; only count down when released.
+          state.timedEffectRemainingSeconds = plate.effectDurationSeconds;
         } else if (!state.isOccupied && plate.endOnRelease) {
           state.timedEffectRemainingSeconds = 0.0;
+        } else if (state.timedEffectRemainingSeconds > 0.0) {
+          state.timedEffectRemainingSeconds = math.max(
+            0.0,
+            state.timedEffectRemainingSeconds - config.fixedDt,
+          );
         }
       }
 
@@ -1305,26 +1308,23 @@ class GameController extends ChangeNotifier {
             }
           case PlateDurationMode.timed:
             if (state.isActivated && plate.effectDurationSeconds > 0.0) {
-              final shouldApply = plate.refreshWhileOccupied || !wasActivated;
-              if (shouldApply) {
-                for (final targetId in plate.linkedTargetIds) {
-                  if (rotateArrows && arrowIds.contains(targetId)) {
-                    _timedArrowRotations[targetId] = plate.arrowRotationDelta;
-                    _timedArrowRotationRemainingSeconds[targetId] = math.max(
-                      _timedArrowRotationRemainingSeconds[targetId] ?? 0.0,
+              for (final targetId in plate.linkedTargetIds) {
+                if (rotateArrows && arrowIds.contains(targetId)) {
+                  _timedArrowRotations[targetId] = plate.arrowRotationDelta;
+                  _timedArrowRotationRemainingSeconds[targetId] = math.max(
+                    _timedArrowRotationRemainingSeconds[targetId] ?? 0.0,
+                    plate.effectDurationSeconds,
+                  );
+                } else {
+                  final mw = movingWallStates[targetId];
+                  if (mw != null) {
+                    mw.stopTimer =
+                        math.max(mw.stopTimer, plate.effectDurationSeconds);
+                  } else {
+                    _targetDisableRemainingSeconds[targetId] = math.max(
+                      _targetDisableRemainingSeconds[targetId] ?? 0.0,
                       plate.effectDurationSeconds,
                     );
-                  } else {
-                    final mw = movingWallStates[targetId];
-                    if (mw != null) {
-                      mw.stopTimer =
-                          math.max(mw.stopTimer, plate.effectDurationSeconds);
-                    } else {
-                      _targetDisableRemainingSeconds[targetId] = math.max(
-                        _targetDisableRemainingSeconds[targetId] ?? 0.0,
-                        plate.effectDurationSeconds,
-                      );
-                    }
                   }
                 }
               }
@@ -1499,7 +1499,8 @@ class GameController extends ChangeNotifier {
 
     // 1. Pits
     final pitImmune =
-        (activeEffect == DiceEffect.sticky && ball.isAttached) ||
+        (activeEffect == DiceEffect.sticky &&
+            (ball.isAttached || ball.stickyCoyoteTicks > 0)) ||
         (activeEffect == DiceEffect.bounce && ball.isBounceBoosted);
     if (!pitImmune) {
       for (final pit in level.pits) {
@@ -1635,7 +1636,9 @@ class GameController extends ChangeNotifier {
     }
     if (nextEffect != DiceEffect.sticky) {
       ball.attachedWallId = null;
+      ball.lastDetachedWallId = null;
       ball.attachCooldownTicks = 0;
+      ball.stickyCoyoteTicks = 0;
     }
     if (nextEffect != DiceEffect.glide) {
       ball.lastArrowId = null;

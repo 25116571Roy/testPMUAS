@@ -19,50 +19,30 @@
   ],
   "objects": [
     {
-      "type": "barrier",
-      "id": "phase_barrier",
-      "x": 5.0,
-      "y": 4.0,
-      "w": 3.0,
-      "h": 1.0,
-      "props": {
-        "phase": true,
-        "bouncy": false,
-        "barrier": true
-      }
-    },
-    {
       "type": "plate",
       "id": "P1",
-      "x": 2.0,
-      "y": 2.0,
-      "w": 1.0,
-      "h": 1.0,
+      "x": 2,
+      "y": 2,
+      "w": 1,
+      "h": 1,
       "props": {
-        "minWeight": 1.0,
+        "minWeight": 1,
         "requiredDwell": 1.5,
-        "activationDelay": 1.0,
-        "durationMode": "permanent",
+        "activationDelay": 1,
         "label": "P1"
       }
     },
     {
-      "type": "pit",
-      "id": "pit_vault",
-      "x": 6.0,
-      "y": 6.0,
-      "w": 2.0,
-      "h": 3.0
-    },
-    {
       "type": "door",
       "id": "D1",
-      "x": 10.0,
-      "y": 7.0,
-      "w": 1.0,
-      "h": 1.0,
+      "x": 10,
+      "y": 7,
+      "w": 1,
+      "h": 1,
       "props": {
-        "plates": ["P1"],
+        "plates": [
+          "P1"
+        ],
         "logic": "and",
         "phase": false,
         "openInRun1": false
@@ -71,16 +51,24 @@
     {
       "type": "door",
       "id": "D_R1",
-      "x": 11.0,
-      "y": 4.0,
-      "w": 1.0,
-      "h": 1.0,
+      "x": 11,
+      "y": 4,
+      "w": 1,
+      "h": 1,
       "props": {
         "plates": [],
         "logic": "and",
         "phase": false,
         "openInRun1": true
       }
+    },
+    {
+      "type": "pit",
+      "id": "pit_vault",
+      "x": 6,
+      "y": 6,
+      "w": 2,
+      "h": 3
     }
   ],
   "tutorialHints": [

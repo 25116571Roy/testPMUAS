@@ -15,6 +15,7 @@ class CheckpointState {
     required this.bounceCooldownTicks,
     required this.attachedWallId,
     required this.attachCooldownTicks,
+    this.stickyCoyoteTicks = 0,
     required this.lastArrowId,
     required this.arrowChainCount,
     required this.consumedPlacedDiceIds,
@@ -45,6 +46,7 @@ class CheckpointState {
   final int bounceCooldownTicks;
   final String? attachedWallId;
   final int attachCooldownTicks;
+  final int stickyCoyoteTicks;
   final String? lastArrowId;
   final int arrowChainCount;
   final Set<String> consumedPlacedDiceIds;

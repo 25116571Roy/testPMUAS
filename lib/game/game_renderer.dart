@@ -907,6 +907,13 @@ class GameRenderer extends CustomPainter {
         ..strokeWidth = math.max(2.0, br * 0.28)
         ..isAntiAlias = false;
       canvas.drawCircle(bp, br * 1.32, ringPaint);
+    } else if (eff == DiceEffect.sticky && controller.ball.stickyCoyoteTicks > 0) {
+      final coyotePaint = Paint()
+        ..color = AppTheme.greenAccent.withValues(alpha: 0.42)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = math.max(1.5, br * 0.16)
+        ..isAntiAlias = false;
+      canvas.drawCircle(bp, br * 1.24, coyotePaint);
     } else if (eff == DiceEffect.bounce &&
         controller.ball.bounceCooldownTicks > 0) {
       final cdPaint = Paint()

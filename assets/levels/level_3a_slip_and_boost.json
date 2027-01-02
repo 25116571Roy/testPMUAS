@@ -11,8 +11,8 @@
     "#...........#",
     "###########.#",
     "#...........#",
-    "#...........#",
-    "#########.###",
+    "#..#........#",
+    "#.#######.###",
     "#...........#",
     "#..........E#",
     "#############"
@@ -21,29 +21,58 @@
     {
       "type": "plate",
       "id": "P1",
-      "x": 3.0,
-      "y": 1.0,
-      "w": 1.0,
-      "h": 1.0,
+      "x": 3,
+      "y": 1,
+      "w": 1,
+      "h": 1,
       "props": {
-        "minWeight": 1.0,
+        "minWeight": 1,
         "requiredDwell": 1.5,
-        "activationDelay": 1.0,
-        "durationMode": "permanent",
+        "activationDelay": 1,
         "label": "P1"
+      }
+    },
+    {
+      "type": "door",
+      "id": "D_GHOST",
+      "x": 9,
+      "y": 6,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "plates": [
+          "P1"
+        ],
+        "logic": "and",
+        "phase": false,
+        "openInRun1": true
+      }
+    },
+    {
+      "type": "door",
+      "id": "D1",
+      "x": 3,
+      "y": 4,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "plates": [],
+        "logic": "or",
+        "phase": false,
+        "openInRun1": false
       }
     },
     {
       "type": "mwall",
       "id": "MW_BOOST",
-      "x": 4.0,
-      "y": 1.0,
+      "x": 4,
+      "y": 1,
       "w": 1.2,
-      "h": 1.0,
+      "h": 1,
       "props": {
         "toX": 8.5,
-        "toY": 1.0,
-        "speed": 3.0,
+        "toY": 1,
+        "speed": 3,
         "pause": 0.4,
         "strength": 1.5,
         "attachable": true,
@@ -52,53 +81,53 @@
       }
     },
     {
+      "type": "tripwire",
+      "id": "TW1",
+      "x": 9,
+      "y": 4,
+      "w": 1,
+      "h": 1,
+      "props": {
+        "action": "door",
+        "target": "D1",
+        "duration": 0.8,
+        "lowSensor": false
+      }
+    },
+    {
       "type": "arrow",
       "id": "A1",
-      "x": 9.0,
-      "y": 4.0,
-      "w": 2.0,
-      "h": 1.0,
+      "x": 9,
+      "y": 4,
+      "w": 2,
+      "h": 1,
       "props": {
         "dir": "left",
-        "force": 28.0
+        "force": 28
       }
     },
     {
       "type": "arrow",
       "id": "A2",
-      "x": 7.0,
-      "y": 4.0,
-      "w": 2.0,
-      "h": 1.0,
+      "x": 2,
+      "y": 8,
+      "w": 8,
+      "h": 1,
       "props": {
-        "dir": "left",
-        "force": 28.0
+        "dir": "right",
+        "force": 30
       }
     },
     {
       "type": "arrow",
       "id": "A3",
-      "x": 5.0,
-      "y": 4.0,
-      "w": 2.0,
-      "h": 1.0,
+      "x": 1,
+      "y": 5,
+      "w": 1,
+      "h": 1,
       "props": {
-        "dir": "left",
-        "force": 28.0
-      }
-    },
-    {
-      "type": "door",
-      "id": "D_GHOST",
-      "x": 9.0,
-      "y": 6.0,
-      "w": 1.0,
-      "h": 1.0,
-      "props": {
-        "plates": ["P1"],
-        "logic": "and",
-        "phase": false,
-        "openInRun1": true
+        "dir": "down",
+        "force": 30
       }
     }
   ],
