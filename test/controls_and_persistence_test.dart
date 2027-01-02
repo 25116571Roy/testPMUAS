@@ -81,7 +81,10 @@ void main() {
         controlMode: ControlMode.joystick,
         tiltSensitivity: 1.8,
         tiltDeadZone: 0.14,
+        bgmEnabled: false,
         soundEnabled: false,
+        bgmVolume: 0.35,
+        sfxVolume: 0.70,
         vibrationEnabled: true,
       );
       expect(await repo.save(custom), isTrue);

@@ -14,5 +14,8 @@ class AppConfig {
   static const double maxTiltDeadZone = 0.25;
   static const double defaultTiltDeadZone = 0.08;
 
+  static const double defaultBgmVolume = 0.6;
+  static const double defaultSfxVolume = 0.85;
+
   static const int totalLevels = 26;
 }

@@ -11,6 +11,7 @@ import '../repositories/progress_repository.dart';
 import '../repositories/progress_repository_impl.dart';
 import '../repositories/settings_repository.dart';
 import '../repositories/settings_repository_impl.dart';
+import '../services/audio_manager.dart';
 import '../utils/sprite_file_store.dart';
 
 /// Global state provider using [ChangeNotifier] + `provider` (MP-PM-04 Latihan 4)
@@ -20,14 +21,17 @@ class AppStateProvider extends ChangeNotifier {
     SettingsRepository? settingsRepository,
     ProgressRepository? progressRepository,
     CustomSpriteRepository? customSpriteRepository,
+    AudioManager? audioManager,
   })  : _settingsRepo = settingsRepository ?? SettingsRepositoryImpl(),
         _progressRepo = progressRepository ?? ProgressRepositoryImpl(),
         _customSpriteRepo =
-            customSpriteRepository ?? CustomSpriteRepositoryImpl();
+            customSpriteRepository ?? CustomSpriteRepositoryImpl(),
+        audio = audioManager ?? AudioManager.instance;
 
   final SettingsRepository _settingsRepo;
   final ProgressRepository _progressRepo;
   final CustomSpriteRepository _customSpriteRepo;
+  final AudioManager audio;
 
   PlayerSettings settings = const PlayerSettings();
   LevelProgress progress = const LevelProgress();
@@ -40,6 +44,7 @@ class AppStateProvider extends ChangeNotifier {
     settings = await _settingsRepo.load();
     progress = await _progressRepo.load();
     customSprites = await _customSpriteRepo.load();
+    await audio.applySettings(settings);
     isLoaded = true;
     notifyListeners();
   }
@@ -48,6 +53,7 @@ class AppStateProvider extends ChangeNotifier {
   Future<void> updateSettings(PlayerSettings next) async {
     settings = next;
     notifyListeners();
+    audio.applySettings(next);
     await _settingsRepo.save(next);
   }
 

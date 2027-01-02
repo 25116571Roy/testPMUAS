@@ -15,8 +15,13 @@ Dokumen ini berfungsi sebagai **dokumentasi arsitektur lengkap sekaligus bluepri
   - `sensors_plus: ^7.1.1`
   - `shared_preferences: ^2.5.6`
   - `cupertino_icons: ^1.0.8`
+  - `image_picker: ^1.2.4`
+  - `permission_handler: ^13.1.1`
+  - `path_provider: ^2.1.7`
+  - `audioplayers: ^6.8.1`
 - **Dev Dependencies:** `flutter_test` (SDK), `flutter_lints: ^6.0.0`
 - **Assets (`pubspec.yaml`):**
+  - `assets/audio/` (`bgm_main_menu.ogg`, `bgm_run1.ogg`, `bgm_run2.ogg`, `win.ogg` + mapping SFX `.ogg` ekstensibel)
   - `assets/levels/`
   - `assets/sprite/`
   - `assets/sprite/ui/`
@@ -108,6 +113,7 @@ pm_uas - Copy/
 │   │   ├── results_screen.dart                    # Ringkasan Run 1 + Run 2 + penalti + next chamber
 │   │   └── level_maker_screen.dart                # Editor adaptif (Desktop 3-kolom & Mobile <840px), Undo, Playtest, Import/Export/Drafts
 │   ├── services/
+│   │   ├── audio_manager.dart                     # AudioManager (BGM loop Run1/Run2/Menu, ducking saat Pause, lifecycle pause, SFX .ogg ekstensibel)
 │   │   └── camera_sprite_service.dart             # image_picker + center-crop 128x128 PNG untuk custom sprites
 │   ├── utils/
 │   │   ├── app_logger.dart                        # Debug-only logging (`kDebugMode`)
@@ -125,9 +131,10 @@ pm_uas - Copy/
 │       ├── stat_row.dart
 │       └── virtual_joystick.dart
 ├── assets/
-│   ├── levels/                                    # 5 Stage I JSON files (`level_1_first_loop.json` s.d. `level_5_narrow_way.json`)
+│   ├── audio/                                     # Track .ogg (bgm_main_menu, bgm_run1, bgm_run2, win) + SFX ekstensibel
+│   ├── levels/                                    # Stage I–IV JSON files
 │   └── sprite/{ui,actors,tiles}/                  # 27 PNG aset retro pixel-art
-└── test/                                          # 8 berkas test (54 test case terverifikasi)
+└── test/                                          # Test suite (`flutter test`) termasuk audio_manager_test & custom_sprites_test
 ```
 
 ---
@@ -222,7 +229,7 @@ pm_uas - Copy/
 ### A. Routing & State (`AppRoutes`, `AppStateProvider`)
 - `AppRoutes`: `/` (`MainMenuScreen`), `/subject-profile` (`SubjectProfileScreen`), `/levels` (`LevelSelectScreen`), `/calibration` (`CalibrationScreen`), `/settings` (`SettingsScreen`), `/game` (`GameScreen`), `/results` (`ResultsScreen`), `/level-maker` (`LevelMakerScreen`).
 - `SharedPreferences` keys:
-  - Settings: `ldm_subject_name`, `ldm_subject_tag`, `ldm_control_mode`, `ldm_tilt_sensitivity`, `ldm_sound_enabled`, `ldm_vibration_enabled`.
+  - Settings: `ldm_subject_name`, `ldm_subject_tag`, `ldm_control_mode`, `ldm_tilt_sensitivity`, `ldm_tilt_dead_zone`, `ldm_bgm_enabled`, `ldm_sound_enabled`, `ldm_bgm_volume`, `ldm_sfx_volume`, `ldm_vibration_enabled`.
   - Progress: `ldm_highest_unlocked_level`, `ldm_best_times_ms` (JSON map `levelId -> ms`).
   - Custom Level Drafts: `ldm_custom_levels_v1` (JSON array `{id, name, updatedAtIso, jsonString}`).
 

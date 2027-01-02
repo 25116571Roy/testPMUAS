@@ -1277,6 +1277,7 @@ class GameController extends ChangeNotifier {
 
       if (playerPressed && !wasPlayerPressed) {
         _activateMultiTriggerHighlights(plate);
+        onFeedback?.call('plate');
       }
 
       // Apply plate-linked target effects (close pit, rotate/disable arrow, disable tripwire/spike, stop moving wall).

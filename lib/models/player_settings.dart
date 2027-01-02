@@ -31,7 +31,10 @@ class PlayerSettings {
     this.controlMode = ControlMode.tilt,
     this.tiltSensitivity = AppConfig.defaultTiltSensitivity,
     this.tiltDeadZone = AppConfig.defaultTiltDeadZone,
+    this.bgmEnabled = true,
     this.soundEnabled = true,
+    this.bgmVolume = AppConfig.defaultBgmVolume,
+    this.sfxVolume = AppConfig.defaultSfxVolume,
     this.vibrationEnabled = true,
   });
 
@@ -50,20 +53,32 @@ class PlayerSettings {
   /// Dead zone threshold below which minor device tilt is ignored.
   final double tiltDeadZone;
 
-  /// Whether system click cues are enabled.
+  /// Whether background music (BGM) loops are enabled.
+  final bool bgmEnabled;
+
+  /// Whether sound effects (SFX) and system click cues are enabled.
   final bool soundEnabled;
+
+  /// Normalized BGM volume (`0.0` to `1.0`).
+  final double bgmVolume;
+
+  /// Normalized SFX volume (`0.0` to `1.0`).
+  final double sfxVolume;
 
   /// Whether haptic feedback is enabled.
   final bool vibrationEnabled;
 
-  /// Returns a copy with updated fields, clamping [tiltSensitivity] and [tiltDeadZone] safely.
+  /// Returns a copy with updated fields, clamping sensitivity, dead zone, and volumes safely.
   PlayerSettings copyWith({
     String? subjectName,
     String? subjectTag,
     ControlMode? controlMode,
     double? tiltSensitivity,
     double? tiltDeadZone,
+    bool? bgmEnabled,
     bool? soundEnabled,
+    double? bgmVolume,
+    double? sfxVolume,
     bool? vibrationEnabled,
   }) {
     return PlayerSettings(
@@ -78,7 +93,10 @@ class PlayerSettings {
         AppConfig.minTiltDeadZone,
         AppConfig.maxTiltDeadZone,
       ),
+      bgmEnabled: bgmEnabled ?? this.bgmEnabled,
       soundEnabled: soundEnabled ?? this.soundEnabled,
+      bgmVolume: (bgmVolume ?? this.bgmVolume).clamp(0.0, 1.0),
+      sfxVolume: (sfxVolume ?? this.sfxVolume).clamp(0.0, 1.0),
       vibrationEnabled: vibrationEnabled ?? this.vibrationEnabled,
     );
   }
@@ -92,7 +110,10 @@ class PlayerSettings {
             other.controlMode == controlMode &&
             other.tiltSensitivity == tiltSensitivity &&
             other.tiltDeadZone == tiltDeadZone &&
+            other.bgmEnabled == bgmEnabled &&
             other.soundEnabled == soundEnabled &&
+            other.bgmVolume == bgmVolume &&
+            other.sfxVolume == sfxVolume &&
             other.vibrationEnabled == vibrationEnabled;
   }
 
@@ -103,7 +124,10 @@ class PlayerSettings {
         controlMode,
         tiltSensitivity,
         tiltDeadZone,
+        bgmEnabled,
         soundEnabled,
+        bgmVolume,
+        sfxVolume,
         vibrationEnabled,
       );
 }

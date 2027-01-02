@@ -15,7 +15,10 @@ class SettingsRepositoryImpl implements SettingsRepository {
   static const String _keyControlMode = 'ldm_control_mode';
   static const String _keyTiltSensitivity = 'ldm_tilt_sensitivity';
   static const String _keyTiltDeadZone = 'ldm_tilt_dead_zone';
+  static const String _keyBgmEnabled = 'ldm_bgm_enabled';
   static const String _keySoundEnabled = 'ldm_sound_enabled';
+  static const String _keyBgmVolume = 'ldm_bgm_volume';
+  static const String _keySfxVolume = 'ldm_sfx_volume';
   static const String _keyVibrationEnabled = 'ldm_vibration_enabled';
 
   SharedPreferences? _prefs;
@@ -52,7 +55,12 @@ class SettingsRepositoryImpl implements SettingsRepository {
           prefs.getDouble(_keyTiltSensitivity) ?? AppConfig.defaultTiltSensitivity;
       final deadZone =
           prefs.getDouble(_keyTiltDeadZone) ?? AppConfig.defaultTiltDeadZone;
+      final bgmEnabled = prefs.getBool(_keyBgmEnabled) ?? true;
       final sound = prefs.getBool(_keySoundEnabled) ?? true;
+      final bgmVolume =
+          prefs.getDouble(_keyBgmVolume) ?? AppConfig.defaultBgmVolume;
+      final sfxVolume =
+          prefs.getDouble(_keySfxVolume) ?? AppConfig.defaultSfxVolume;
       final vibration = prefs.getBool(_keyVibrationEnabled) ?? true;
 
       return PlayerSettings(
@@ -67,7 +75,10 @@ class SettingsRepositoryImpl implements SettingsRepository {
           AppConfig.minTiltDeadZone,
           AppConfig.maxTiltDeadZone,
         ),
+        bgmEnabled: bgmEnabled,
         soundEnabled: sound,
+        bgmVolume: bgmVolume.clamp(0.0, 1.0),
+        sfxVolume: sfxVolume.clamp(0.0, 1.0),
         vibrationEnabled: vibration,
       );
     } catch (e) {
@@ -92,7 +103,10 @@ class SettingsRepositoryImpl implements SettingsRepository {
       await prefs.setString(_keyControlMode, settings.controlMode.name);
       await prefs.setDouble(_keyTiltSensitivity, settings.tiltSensitivity);
       await prefs.setDouble(_keyTiltDeadZone, settings.tiltDeadZone);
+      await prefs.setBool(_keyBgmEnabled, settings.bgmEnabled);
       await prefs.setBool(_keySoundEnabled, settings.soundEnabled);
+      await prefs.setDouble(_keyBgmVolume, settings.bgmVolume);
+      await prefs.setDouble(_keySfxVolume, settings.sfxVolume);
       await prefs.setBool(_keyVibrationEnabled, settings.vibrationEnabled);
       return true;
     } catch (e) {

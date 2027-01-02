@@ -227,7 +227,7 @@ class SettingsScreen extends StatelessWidget {
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     title: const Text(
-                      'SOUND CUES',
+                      'BACKGROUND MUSIC (BGM)',
                       style: TextStyle(
                         fontFamily: 'monospace',
                         fontWeight: FontWeight.bold,
@@ -235,7 +235,67 @@ class SettingsScreen extends StatelessWidget {
                       ),
                     ),
                     subtitle: const Text(
-                      'System click/alert feedback when supported',
+                      'Looping chamber & menu tracks (.ogg)',
+                      style: TextStyle(
+                        fontFamily: 'monospace',
+                        fontSize: 11,
+                        color: AppTheme.textMuted,
+                      ),
+                    ),
+                    value: s.bgmEnabled,
+                    activeThumbColor: AppTheme.greenAccent,
+                    onChanged: (v) {
+                      provider.updateSettings(
+                        s.copyWith(bgmEnabled: v),
+                      );
+                    },
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'BGM VOLUME',
+                        style: TextStyle(
+                          fontFamily: 'monospace',
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                        ),
+                      ),
+                      Text(
+                        '${(s.bgmVolume * 100).round()}%',
+                        style: const TextStyle(
+                          fontFamily: 'monospace',
+                          color: AppTheme.amberAccent,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                  Slider(
+                    value: s.bgmVolume,
+                    min: 0.0,
+                    max: 1.0,
+                    divisions: 20,
+                    activeColor: AppTheme.cyanAccent,
+                    onChanged: (v) {
+                      provider.updateSettings(
+                        s.copyWith(bgmVolume: v),
+                      );
+                    },
+                  ),
+                  const Divider(color: AppTheme.panelBorder),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text(
+                      'SOUND EFFECTS (SFX)',
+                      style: TextStyle(
+                        fontFamily: 'monospace',
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
+                    ),
+                    subtitle: const Text(
+                      'Victory, dice & chamber feedback audio',
                       style: TextStyle(
                         fontFamily: 'monospace',
                         fontSize: 11,
@@ -247,6 +307,39 @@ class SettingsScreen extends StatelessWidget {
                     onChanged: (v) {
                       provider.updateSettings(
                         s.copyWith(soundEnabled: v),
+                      );
+                    },
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'SFX VOLUME',
+                        style: TextStyle(
+                          fontFamily: 'monospace',
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                        ),
+                      ),
+                      Text(
+                        '${(s.sfxVolume * 100).round()}%',
+                        style: const TextStyle(
+                          fontFamily: 'monospace',
+                          color: AppTheme.amberAccent,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                  Slider(
+                    value: s.sfxVolume,
+                    min: 0.0,
+                    max: 1.0,
+                    divisions: 20,
+                    activeColor: AppTheme.greenAccent,
+                    onChanged: (v) {
+                      provider.updateSettings(
+                        s.copyWith(sfxVolume: v),
                       );
                     },
                   ),

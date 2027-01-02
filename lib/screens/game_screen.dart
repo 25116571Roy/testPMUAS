@@ -22,6 +22,7 @@ import '../game/mechanics/dice_effect.dart';
 import '../models/player_settings.dart';
 import '../models/run_result.dart';
 import '../providers/app_state_provider.dart';
+import '../services/audio_manager.dart';
 import '../utils/app_logger.dart';
 import '../widgets/pixel_dice_widget.dart';
 import '../widgets/virtual_joystick.dart';
@@ -45,6 +46,7 @@ class _GameScreenState extends State<GameScreen>
   GameController? _controller;
   GameLoop? _loop;
   SpriteAtlas? _spriteAtlas;
+  late final AudioManager _audio;
   late final TiltInput _tiltInput;
   late final JoystickInput _joystickInput;
   final FocusNode _keyboardFocus = FocusNode();
@@ -67,7 +69,9 @@ class _GameScreenState extends State<GameScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
 
-    final settings = context.read<AppStateProvider>().settings;
+    final provider = context.read<AppStateProvider>();
+    _audio = provider.audio;
+    final settings = provider.settings;
     _tiltInput = TiltInput(
       sensitivity: settings.tiltSensitivity,
       deadZone: settings.tiltDeadZone,
@@ -123,6 +127,7 @@ class _GameScreenState extends State<GameScreen>
         );
       }
       controller.addListener(_onControllerChanged);
+      _syncGameAudio(controller);
 
       final loop = GameLoop(
         vsync: this,
@@ -161,14 +166,25 @@ class _GameScreenState extends State<GameScreen>
           HapticFeedback.lightImpact();
       }
     }
-    if (s.soundEnabled && eventKind == 'exit') {
-      SystemSound.play(SystemSoundType.click);
-    }
+    _audio.playSfx(eventKind);
+  }
+
+  void _syncGameAudio(GameController ctrl) {
+    final track = switch (ctrl.phase) {
+      RunPhase.completed => BgmTrack.none,
+      RunPhase.run2Ghost => BgmTrack.run2,
+      RunPhase.run1Recording || RunPhase.run1Summary => BgmTrack.run1,
+    };
+    final ducked = ctrl.status == PlayStatus.paused ||
+        ctrl.status == PlayStatus.run1CompletePrompt;
+    _audio.setBgmTrack(track);
+    _audio.setGamePaused(ducked);
   }
 
   void _onControllerChanged() {
     final ctrl = _controller;
     if (ctrl == null || !mounted) return;
+    _syncGameAudio(ctrl);
 
     if (ctrl.status == PlayStatus.paused ||
         ctrl.status == PlayStatus.run1CompletePrompt) {
@@ -316,6 +332,7 @@ class _GameScreenState extends State<GameScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _audio.setGamePaused(false);
     _loop?.dispose();
     _spriteAtlas?.dispose();
     _controller?.removeListener(_onControllerChanged);
@@ -1465,6 +1482,141 @@ class _GameScreenState extends State<GameScreen>
                         ),
                       ),
                     ],
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: AppTheme.bgDark,
+                        border: Border.all(color: AppTheme.panelBorder),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const Text(
+                            'AUDIO',
+                            style: TextStyle(
+                              fontFamily: 'monospace',
+                              fontWeight: FontWeight.bold,
+                              fontSize: 11,
+                              color: AppTheme.amberAccent,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: PixelButton(
+                                  label: settings.bgmEnabled
+                                      ? 'BGM: ON'
+                                      : 'BGM: OFF',
+                                  compact: true,
+                                  filled: settings.bgmEnabled,
+                                  accentColor: settings.bgmEnabled
+                                      ? AppTheme.greenAccent
+                                      : AppTheme.panelBorder,
+                                  onPressed: () {
+                                    provider.updateSettings(
+                                      settings.copyWith(
+                                        bgmEnabled: !settings.bgmEnabled,
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: PixelButton(
+                                  label: settings.soundEnabled
+                                      ? 'SFX: ON'
+                                      : 'SFX: OFF',
+                                  compact: true,
+                                  filled: settings.soundEnabled,
+                                  accentColor: settings.soundEnabled
+                                      ? AppTheme.greenAccent
+                                      : AppTheme.panelBorder,
+                                  onPressed: () {
+                                    provider.updateSettings(
+                                      settings.copyWith(
+                                        soundEnabled: !settings.soundEnabled,
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const Text(
+                                'BGM VOL',
+                                style: TextStyle(
+                                  fontFamily: 'monospace',
+                                  fontSize: 10,
+                                  color: AppTheme.textPrimary,
+                                ),
+                              ),
+                              Text(
+                                '${(settings.bgmVolume * 100).round()}%',
+                                style: const TextStyle(
+                                  fontFamily: 'monospace',
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppTheme.amberAccent,
+                                ),
+                              ),
+                            ],
+                          ),
+                          Slider(
+                            value: settings.bgmVolume,
+                            min: 0.0,
+                            max: 1.0,
+                            divisions: 20,
+                            activeColor: AppTheme.cyanAccent,
+                            onChanged: (v) {
+                              provider.updateSettings(
+                                settings.copyWith(bgmVolume: v),
+                              );
+                            },
+                          ),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const Text(
+                                'SFX VOL',
+                                style: TextStyle(
+                                  fontFamily: 'monospace',
+                                  fontSize: 10,
+                                  color: AppTheme.textPrimary,
+                                ),
+                              ),
+                              Text(
+                                '${(settings.sfxVolume * 100).round()}%',
+                                style: const TextStyle(
+                                  fontFamily: 'monospace',
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppTheme.amberAccent,
+                                ),
+                              ),
+                            ],
+                          ),
+                          Slider(
+                            value: settings.sfxVolume,
+                            min: 0.0,
+                            max: 1.0,
+                            divisions: 20,
+                            activeColor: AppTheme.greenAccent,
+                            onChanged: (v) {
+                              provider.updateSettings(
+                                settings.copyWith(sfxVolume: v),
+                              );
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
                     const SizedBox(height: 10),
                     PixelButton(
                       label: 'MAIN MENU',
